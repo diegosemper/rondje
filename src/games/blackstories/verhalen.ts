@@ -39,6 +39,111 @@ export interface Zwart {
 
 export const VERHALEN: Zwart[] = [
   {
+    titel: 'Het natte balkon',
+    raadsel:
+      'Hij stond in zijn onderbroek op het balkon en was blij dat het regende.',
+    oplossing:
+      'Hij was bij iemand blijven slapen en werd gewekt doordat haar vriend thuiskwam. Hij is via het balkon naar het balkon van de buren geklommen en stond daar een half uur. Dat het regende was zijn geluk: de buurvrouw haalde haar was binnen, zag hem, en nam hem mee naar binnen voor een handdoek en een kop thee. Hij is daarna met een vuilniszak om zijn kleren naar huis gelopen.',
+  },
+  {
+    titel: 'De sleutel',
+    raadsel:
+      'Ze slikte de sleutel door en dat was de slimste keuze van die avond.',
+    oplossing:
+      'Het was een bagagesleuteltje van het koffertje waarin haar zus de brieven van haar ex bewaarde. Haar zus wilde ze allemaal verbranden en zou daar de rest van haar leven spijt van hebben. Toen haar zus de sleutel opeiste heeft ze hem doorgeslikt. Twee dagen later waren ze allebei blij dat de brieven er nog waren.',
+  },
+  {
+    titel: 'De hond en de bank',
+    raadsel:
+      'De hond van de buren heeft zijn relatie gered en zijn bank verwoest.',
+    oplossing:
+      'Hij paste op die hond terwijl de buren weg waren. De hond heeft de bank opengescheurd en daar het cadeau tevoorschijn gehaald dat zijn vriendin maanden eerder onder de kussens verstopt had en vergeten was: een brief waarin ze schreef dat ze bij hem wilde blijven, geschreven op het moment dat hij dacht dat het uit was.',
+  },
+  {
+    titel: 'Twee kaartjes',
+    raadsel:
+      'Ze had twee kaartjes en ging alleen. Dat was precies de bedoeling.',
+    oplossing:
+      'Ze had het tweede kaartje gekocht voor de stoel naast haar, zodat daar niemand zou zitten. Haar hele vriendengroep dacht dat ze een geheime date had en heeft twee weken zitten raden. Ze heeft het nooit opgehelderd en geniet daar nog van.',
+  },
+  {
+    titel: 'De wasmachine',
+    raadsel:
+      'Hij heeft zijn wasmachine drie keer leeggehaald en toch niets gevonden.',
+    oplossing:
+      'Hij zocht de ring van zijn oma, die hij in zijn broekzak had laten zitten. Die zat niet in de wasmachine maar in de broek van zijn huisgenoot, die dezelfde broek heeft en hem die ochtend per ongeluk had aangetrokken. Zijn huisgenoot vond hem pas een week later, in de kroeg, toen hij zijn hand in zijn zak stak om te betalen.',
+  },
+  {
+    titel: 'De verkeerde bruiloft',
+    raadsel:
+      'Hij heeft de hele avond gedanst, gegeten en een speech gehouden. Niemand kende hem.',
+    oplossing:
+      'Hij was in het verkeerde zaaltje van hetzelfde hotel terechtgekomen. Omdat hij in een pak was en iedereen aannam dat hij van de andere familie was, heeft niemand iets gevraagd. Zijn speech ging over hoe mooi het is dat twee families samenkomen, wat perfect paste. Hij kwam er pas achter toen hij de bruid feliciteerde en zij een andere naam zei dan hij verwachtte.',
+  },
+  {
+    titel: 'Drie gemiste oproepen',
+    raadsel:
+      'Ze nam niet op en daardoor heeft ze haar baan gekregen.',
+    oplossing:
+      'Ze had gesolliciteerd en werd afgewezen per telefoon. Ze nam niet op omdat ze in de trein zat. De voicemail werd niet ingesproken omdat haar mailbox vol was. Intussen zei de eerste kandidaat af, en toen ze de volgende dag terugbelde dachten ze dat ze reageerde op het aanbod en zeiden ze dat ze maandag kon beginnen.',
+  },
+  {
+    titel: 'Het tweede bed',
+    raadsel:
+      'Hij betaalde voor twee bedden en sliep op de grond.',
+    oplossing:
+      'Hij was op vakantie met zijn beste vriend en diens nieuwe vriendin, die onverwacht meekwam. Hij heeft het tweede bed aan hen gegeven en zelf drie nachten op de grond gelegen. Op de vierde dag is de vriendin naar huis gegaan en heeft zijn vriend naast hem op de grond geslapen, uit solidariteit, terwijl beide bedden leeg waren.',
+  },
+  {
+    titel: 'De spiegel in de lift',
+    raadsel:
+      'Hij heeft tien minuten in de lift gestaan en wist daarna precies wat hij moest doen.',
+    oplossing:
+      'De lift stond stil tussen twee verdiepingen. In de spiegel zag hij zichzelf in het pak dat hij voor zijn eigen afscheidsborrel had aangetrokken. Hij was al drie maanden van plan te zeggen dat hij toch wilde blijven. Toen de deuren opengingen is hij naar zijn baas gelopen en heeft hij het gezegd. Zijn collegas stonden al met het cadeau klaar.',
+  },
+  {
+    titel: 'De bus die ze miste',
+    raadsel:
+      'Ze miste de laatste bus en dat was de goedkoopste nacht van haar leven.',
+    oplossing:
+      'Ze was van plan de hele nacht door te gaan in een club waar de entree en de drank haar een maandloon zouden kosten. Omdat ze de bus miste moest ze bij een vriendin blijven slapen die in de buurt woonde. Die vriendin had net haar relatie verbroken en had iemand nodig. Ze hebben tot zes uur zitten praten met thee en een zak chips.',
+  },
+  {
+    titel: 'Het pakketje',
+    raadsel:
+      'Hij heeft een pakketje twee weken niet opengemaakt en daarmee een vriendschap gered.',
+    oplossing:
+      'Het was een pakketje van zijn beste vriend, verstuurd tijdens de ruzie die hun vriendschap bijna beëindigde. Hij durfde het niet open te maken omdat hij dacht dat het alles was wat hij ooit bij hem had achtergelaten, teruggestuurd. Toen hij het na twee weken opende bleken het twee kaartjes voor een wedstrijd te zijn, voor de week daarna. De wedstrijd was al geweest. Ze zijn samen naar de volgende gegaan.',
+  },
+  {
+    titel: 'De koelkast',
+    raadsel:
+      'Niemand in het huis durfde de koelkast open te doen, en dat had niets met de geur te maken.',
+    oplossing:
+      'Op de koelkast hing een briefje van de huisgenoot die net vertrokken was, met daarop iets wat niemand hardop wilde lezen. Zolang het briefje hing, leek het of hij nog kwam. Ze hebben drie weken boodschappen in de kelder bewaard. Uiteindelijk heeft de jongste het briefje er afgehaald, ingelijst, en in de gang gehangen. Daarna kon de koelkast weer open.',
+  },
+  {
+    titel: 'De verkeerde taxi',
+    raadsel:
+      'Ze stapte in de verkeerde taxi en is er niet meer uitgestapt.',
+    oplossing:
+      'De taxi was al bezet door iemand die hetzelfde adres had opgegeven, een straat in dezelfde stad met bijna dezelfde naam. Ze hebben de rit gedeeld en de hele weg gepraat. Ze zijn samen uitgestapt op het verkeerde adres, hebben daar koffie gedronken tot het licht werd, en wonen daar nu.',
+  },
+  {
+    titel: 'De stilte in de klas',
+    raadsel:
+      'De docent zei niets en de hele klas wist precies wie het gedaan had.',
+    oplossing:
+      'Iemand had het antwoordblad van de toets op het digibord laten staan toen de docent binnenkwam. De docent heeft het bord uitgezet, is gaan zitten en heeft niets gezegd. In de stilte heeft één leerling zijn hand opgestoken en gezegd dat hij het was. Hij was de enige die het niet gedaan had; hij wilde de klas niet de hele toets opnieuw laten maken. De docent wist dat, en heeft hem nooit gestraft.',
+  },
+  {
+    titel: 'Het lege glas',
+    raadsel:
+      'Hij heeft de hele avond uit een leeg glas gedronken en was de populairste van het feest.',
+    oplossing:
+      'Hij was de enige met de auto en wilde niet de hele avond uitleggen waarom hij niet dronk. Dus hield hij een leeg glas vast en deed hij alsof. Omdat hij de enige nuchtere was, is hij de hele avond degene geweest aan wie iedereen alles vertelde. Hij weet nu meer over die vriendengroep dan hij ooit had willen weten.',
+  },
+  {
     titel: 'De brandweer',
     raadsel: 'Hij belde zelf de brandweer. Toen ze binnenkwamen wilde hij dood neervallen van schaamte.',
     oplossing:
