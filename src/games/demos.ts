@@ -200,9 +200,4 @@ export const DEMOS: Record<string, Beeld[]> = {
     { kop: 'Stem geheim', tekst: 'Iedereen tegelijk, op iemand anders.' },
     { kop: 'Vier stemmen', tekst: 'Wie de meeste stemmen krijgt, drinkt er evenveel.', slok: '4 slokken' },
   ],
-  snelstevinger: [
-    { teken: '🔴', kop: 'Rood', tekst: 'Nog niet tikken.' },
-    { teken: '🟢', kop: 'Groen', tekst: 'Nu. Zo snel mogelijk.' },
-    { kop: 'Traagste', tekst: 'De laatste drinkt 2. Te vroeg getikt kost er 3.', slok: '2 slokken' },
-  ],
 }

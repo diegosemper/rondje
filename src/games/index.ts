@@ -3,7 +3,6 @@ import type { GameModule } from '../engine/types'
 import { testspel } from './testspel'
 import { hilo } from './hilo'
 import { wievanons } from './wievanons'
-import { snelstevinger } from './snelstevinger'
 import { bussen } from './bussen'
 import { imposter } from './imposter'
 import { dealer } from './dealer'
@@ -91,7 +90,6 @@ export const ALLE_SPELLEN: GameModule[] = [
   stellingen,
   hilo,
   wievanons,
-  snelstevinger,
 
   // Blijft onderaan; is geen echt spel maar de zelftest van het fundament.
   testspel,
