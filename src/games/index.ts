@@ -27,7 +27,6 @@ import { stellingen } from './stellingen'
 import { dertig } from './dertig'
 import { pijlen } from './pijlen'
 import { verhaal } from './verhaal'
-import { blackstories } from './blackstories'
 import { slechtantwoord } from './slechtantwoord'
 import { driekaart } from './driekaart'
 import { paardenrace } from './paardenrace'
@@ -67,7 +66,6 @@ export const ALLE_SPELLEN: GameModule[] = [
   vingers,
   tekenen,
   verhaal,
-  blackstories,
   slechtantwoord,
   driekaart,
   paardenrace,

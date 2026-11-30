@@ -61,12 +61,6 @@ export const DEMOS: Record<string, Beeld[]> = {
     { kop: 'Stemmen', tekst: 'Alle zinnen komen anoniem in beeld. Je stemt op de beste, niet op je eigen.' },
     { kop: 'Geen stem', tekst: 'De winnaar deelt uit. Wie niemand overtuigde, drinkt.', slok: '2 slokken' },
   ],
-  blackstories: [
-    { teken: '🕯️', kop: 'Het raadsel', tekst: '"Hij belde zelf de brandweer en wilde doodgaan van schaamte."' },
-    { kop: 'Vraag hardop', tekst: 'De verteller zegt alleen ja, nee of niet relevant. Telefoons mogen weg.' },
-    { kop: 'Gekraakt', tekst: 'Wie erachter komt, deelt uit.', slok: '5 slokken' },
-    { kop: 'Of niet', tekst: 'Komt niemand eruit, dan drinkt de hele groep.', slok: '3 slokken' },
-  ],
   slechtantwoord: [
     { kop: 'De zin', tekst: '"Mijn moeder ging naar de winkel en zag daar ___."' },
     { knop: 'een oude vrouw met laaghangende tieten', kop: 'Jouw kaart', tekst: 'Zes kaarten in je hand, elke ronde nieuwe.' },
