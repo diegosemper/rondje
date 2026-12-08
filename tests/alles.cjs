@@ -9,7 +9,7 @@ const { execFileSync } = require('child_process')
 const fs = require('fs')
 const path = require('path')
 
-const HULP = ['alles.cjs', 'bundel.cjs', 'keur.cjs']
+const HULP = ['alles.cjs', 'bundel.cjs', 'keur.cjs', 'tafel.cjs']
 
 const bestanden = fs
   .readdirSync(__dirname)

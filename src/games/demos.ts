@@ -14,6 +14,24 @@
 import type { Beeld } from '../engine/demo'
 
 export const DEMOS: Record<string, Beeld[]> = {
+  bieden: [
+    { teken: '🔨', kop: 'De pot', tekst: 'Er liggen 4 slokken op tafel, en de pot groeit elke ronde.' },
+    { knop: 'Bied 3', kop: 'Geheim bieden', tekst: 'Zoveel drink je zelf als je wint. Niemand ziet het van de ander.' },
+    { kop: 'Hoogste bod', tekst: 'Jij bood 3, de rest bleef lager. Je drinkt 3 en verdeelt de pot.', slok: '3 drinken, 4 uitdelen' },
+    { kop: 'Of gelijk', tekst: 'Zelfde hoogste bod? Allebei drinken, niemand deelt uit, de pot blijft liggen.' },
+  ],
+  durven: [
+    { teken: '🔥', kop: 'De opdracht', tekst: '"Lees je laatste drie verzonden berichten voor."' },
+    { knop: 'Gedaan!', kop: 'Doen of drinken', tekst: 'Meteen drinken kost je 4. Doen is een gok.' },
+    { teken: '🗳️', kop: 'De tafel stemt', tekst: 'Was dat genoeg? De rest beslist, jij stemt niet mee.' },
+    { kop: 'Goedgekeurd', tekst: 'Je deelt 3 uit. Afgekeurd was 8 geweest.', slok: '3 uitdelen' },
+  ],
+  rangschikken: [
+    { teken: '🪜', kop: 'De stelling', tekst: '"Wie gaat als eerste trouwen?" Nummer 1 is als eerste.' },
+    { knop: '1. Sanne  2. Jij  3. Tim', kop: 'Jouw lijstje', tekst: 'Zet iedereen op een rij, jezelf erbij. Geheim.' },
+    { kop: 'De groep', tekst: 'Alle lijstjes bij elkaar geven de echte uitslag.' },
+    { kop: 'Ernaast', tekst: 'Wie de groep het slechtst aanvoelde drinkt, de beste deelt uit.', slok: '4 slokken' },
+  ],
   bussen: [
     { teken: '🚌', kop: 'Vier vragen', tekst: 'Rood of zwart? Je tikt, de kaart draait om.' },
     { kaarten: ['7♠'], kop: 'Fout', tekst: 'De eerste vraag kost er één.', slok: '1 slok' },
