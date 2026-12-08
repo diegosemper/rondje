@@ -24,11 +24,19 @@ import { Verdeler } from '../../ui/Verdeler'
    Dat is het hele punt van de latere rondes -- er valt meer te halen, maar de
    kans dat je ernaast grijpt gaat niet weg.
 
-   BIJ GELIJKSPEL DRINKT IEDEREEN VOOR NIETS. Zitten twee mensen op hetzelfde
-   hoogste bod, dan drinken ze allebei hun bod en gaat de pot weg zonder dat
-   iemand hem uitdeelt. Hoe groot hij was komt wel in beeld, want dat is het
-   leukste om te zien: twee mensen die acht drinken voor een pot van vijf die
-   niemand kreeg.
+   BIJ GELIJKSPEL WORDT ER DOORGEBODEN. Zitten twee mensen op hetzelfde hoogste
+   bod, dan komt dat in beeld en moeten zij allebei hoger. De rest is uit de
+   race en kijkt toe; hun bod blijft geheim tot het eind. Dat gaat door tot er
+   één bovenaan staat.
+
+   Doorbieden kost niemand iets behalve de winnaar. Dat is met opzet: de straf
+   van een gelijkspel is dat je uiteindelijk meer drinkt dan je van plan was,
+   niet dat je drinkt voor een pot die je niet krijgt.
+
+   ÉÉN UITWEG MOET ER ZIJN. Staan ze gelijk op de bovengrens, dan is er geen
+   hoger bod mogelijk. Dan drinken ze allebei dat bod en gaat de pot weg. Dat is
+   de enige manier waarop de pot niet uitgedeeld wordt, en het gebeurt alleen
+   als de hele top all-in ging.
    ───────────────────────────────────────────────────────────── */
 
 const RONDES = 6
@@ -51,14 +59,22 @@ interface BiedState {
   potMax: number
   /** de pot, maar alleen zodra er onthuld is. Daarvoor null. */
   pot: number | null
-  /** wie er al geboden heeft; het bod zelf blijft geheim */
+  /** wie er nu moet bieden; bij doorbieden alleen wie gelijk stond */
+  bieders: string[]
+  /** het laagste bod dat nu nog mag */
+  minBod: number
+  /** waarop er gelijk gestaan werd; 0 zolang dat niet gebeurd is */
+  gelijkOp: number
+  /** hoe vaak er deze ronde al doorgeboden is */
+  doorgeboden: number
+  /** wie er in deze biedronde al geboden heeft; het bod zelf blijft geheim */
   geboden: string[]
-  /** pas in de uitslag gevuld: wat iedereen bood */
+  /** pas in de uitslag gevuld: wat iedereen uiteindelijk bood */
   biedingen: Record<string, number>
-  /** wie de pot mag verdelen; null bij gelijkspel */
+  /** wie de pot mag verdelen; null als niemand hem kreeg */
   winnaar: string | null
-  /** de uid's die samen op het hoogste bod zaten */
-  gelijk: string[]
+  /** de uid's die vastliepen op de bovengrens */
+  vastgelopen: string[]
   /** hoeveel er deze ronde bij wie terechtkwam */
   verdeeld: Record<string, number>
   _geheim: { pot: number; biedingen: Record<string, number> }
@@ -75,34 +91,45 @@ function nieuweRonde(s: BiedState, ctx: SpelContext) {
    */
   s._geheim.pot = tussen(ctx.rng, POT_MIN, s.potMax)
   s.pot = null
+  s.bieders = ctx.spelers.map((p) => p.uid)
+  s.minBod = 0
+  s.gelijkOp = 0
+  s.doorgeboden = 0
   s.geboden = []
   s.biedingen = {}
   s.winnaar = null
-  s.gelijk = []
+  s.vastgelopen = []
   s.verdeeld = {}
   s._geheim.biedingen = {}
 }
 
 /**
- * Alles omdraaien: de biedingen én de pot.
+ * Alles omdraaien, of nog een biedronde beginnen.
  *
- * Pas als iedereen geboden heeft. Zou het per bod gaan, dan zag wie laat is al
- * wat er geboden werd en hoefde hij alleen nog één hoger.
+ * Pas als iedereen die moest bieden geboden heeft. Zou het per bod gaan, dan
+ * zag wie laat is al wat er geboden werd en hoefde hij alleen nog één hoger.
  */
 function onthul(s: BiedState, ctx: SpelContext) {
-  s.biedingen = { ...s._geheim.biedingen }
-  s.pot = s._geheim.pot
+  const volgorde = ctx.spelers.map((p) => p.uid)
+
+  // Wie de lobby verlaten heeft, doet niet meer mee aan de uitslag.
+  const inzet = Object.entries(s._geheim.biedingen).filter(([uid]) => volgorde.includes(uid))
+  if (inzet.length === 0) {
+    s.pot = s._geheim.pot
+    s.winnaar = null
+    s.fase = 'uitslag'
+    return
+  }
 
   let hoogste = -1
-  for (const n of Object.values(s.biedingen)) hoogste = Math.max(hoogste, n)
+  for (const [, n] of inzet) hoogste = Math.max(hoogste, n)
+  const top = inzet.filter(([, n]) => n === hoogste).map(([uid]) => uid)
 
-  const top = Object.entries(s.biedingen)
-    .filter(([, n]) => n === hoogste)
-    .map(([uid]) => uid)
-
+  /* ── Eén bovenaan: die wint ── */
   if (top.length === 1) {
+    s.biedingen = Object.fromEntries(inzet)
+    s.pot = s._geheim.pot
     s.winnaar = top[0]
-    s.gelijk = []
     if (hoogste > 0) ctx.drink(s.winnaar, hoogste, `hoogste bod van ${hoogste}`)
     ctx.log(
       `${ctx.naam(s.winnaar)} bood ${hoogste} — er zat ${s.pot} in de pot.` +
@@ -112,23 +139,35 @@ function onthul(s: BiedState, ctx: SpelContext) {
     return
   }
 
-  /*
-   * Gelijkspel. Allemaal drinken, en de pot gaat weg zonder uitgedeeld te
-   * worden. Bij een bod van nul valt er niets te drinken en verdwijnt alleen
-   * de pot.
-   */
-  s.winnaar = null
-  s.gelijk = top
+  /* ── Gelijk op de bovengrens: niemand kan hoger, de pot gaat weg ── */
+  if (hoogste >= s.potMax) {
+    s.biedingen = Object.fromEntries(inzet)
+    s.pot = s._geheim.pot
+    s.winnaar = null
+    s.vastgelopen = top
+    for (const uid of top) ctx.drink(uid, hoogste, `gelijk op het maximum van ${hoogste}`)
+    ctx.log(
+      `${top.map((u) => ctx.naam(u)).join(' en ')} zaten allebei op ${hoogste}, ` +
+        `het maximum. Niemand kan hoger, dus de pot van ${s.pot} gaat weg.`,
+    )
+    s.fase = 'uitslag'
+    return
+  }
+
+  /* ── Gelijkspel: alleen de top biedt opnieuw, en hoger ── */
+  s.gelijkOp = hoogste
+  s.doorgeboden++
+  s.bieders = top
+  s.minBod = hoogste + 1
+  s.geboden = []
   for (const uid of top) {
-    if (hoogste > 0) ctx.drink(uid, hoogste, `gelijk op ${hoogste}`)
+    delete s._geheim.biedingen[uid]
+    ctx.wisPrive(uid)
   }
   ctx.log(
-    hoogste > 0
-      ? `Gelijkspel op ${hoogste}: ${top.map((u) => ctx.naam(u)).join(' en ')} drinken, ` +
-          `en de pot van ${s.pot} gaat weg.`
-      : `Niemand bood iets. De pot van ${s.pot} gaat weg.`,
+    `${top.map((u) => ctx.naam(u)).join(' en ')} boden allebei ${hoogste}. ` +
+      `Zij moeten hoger.`,
   )
-  s.fase = 'uitslag'
 }
 
 export const bieden: GameModule<BiedState> = {
@@ -139,7 +178,7 @@ export const bieden: GameModule<BiedState> = {
     'Er staat een pot op tafel, maar je weet niet hoe groot.',
     'Bied tegelijk en geheim: hoeveel drink je zelf om die pot te mogen uitdelen?',
     'Hoogste bod wint, drinkt zijn bod en deelt de pot uit. Soms is dat een slechte deal.',
-    'Gelijkspel? Allebei drinken, en de pot gaat weg.',
+    'Zelfde hoogste bod? Dan moeten die twee hoger, tot er één bovenaan staat.',
   ],
   minSpelers: 2,
   maxSpelers: 8,
@@ -153,10 +192,14 @@ export const bieden: GameModule<BiedState> = {
       fase: 'bieden',
       potMax: POT_MAX_START,
       pot: null,
+      bieders: [],
+      minBod: 0,
+      gelijkOp: 0,
+      doorgeboden: 0,
       geboden: [],
       biedingen: {},
       winnaar: null,
-      gelijk: [],
+      vastgelopen: [],
       verdeeld: {},
       _geheim: { pot: POT_MIN, biedingen: {} },
       klaar: false,
@@ -169,22 +212,29 @@ export const bieden: GameModule<BiedState> = {
     const volgorde = ctx.spelers.map((p) => p.uid)
 
     if (s.fase === 'bieden' && actie.type === 'bied') {
+      // Wie uit de race is mag niet meer meebieden.
+      if (!s.bieders.includes(actie.uid)) return
       if (s.geboden.includes(actie.uid)) return
 
       /*
-       * Dit komt van een telefoon, dus narekenen. Boven de bovengrens bieden
-       * mag niet: dan drink je gegarandeerd meer dan er in de pot kan zitten en
-       * is het geen keuze meer maar een fout.
+       * Dit komt van een telefoon, dus narekenen. Onder het minimum mag niet
+       * (bij doorbieden moet je echt hoger), en boven de bovengrens ook niet:
+       * daarboven drink je gegarandeerd meer dan er in de pot kan zitten en is
+       * het geen keuze meer maar een fout.
        */
       const bod = Number(actie.payload?.bod)
-      if (!Number.isInteger(bod) || bod < 0 || bod > s.potMax) return
+      if (!Number.isInteger(bod) || bod < s.minBod || bod > s.potMax) return
 
       s._geheim.biedingen[actie.uid] = bod
       s.geboden.push(actie.uid)
       // Alleen jij ziet je eigen bod, zodat je het niet per ongeluk weggeeft.
       ctx.zetPrive(actie.uid, { bod })
 
-      if (s.geboden.length < ctx.spelers.length) return
+      // Wie weg is houdt de ronde niet op.
+      const teGaan = s.bieders.filter((u) => volgorde.includes(u))
+      const binnen = s.geboden.filter((u) => volgorde.includes(u))
+      if (binnen.length < teGaan.length) return
+
       onthul(s, ctx)
       return
     }
@@ -240,7 +290,14 @@ export const bieden: GameModule<BiedState> = {
   isKlaar: (s) => s.klaar,
 
   View({ state: s, ctx }) {
-    if (s.fase === 'bieden') return <Bieden s={s} ctx={ctx} />
+    /*
+     * De sleutel zet het biedscherm per biedronde opnieuw op. Zonder dat blijft
+     * de teller op je vorige bod staan: na een gelijkspel zie je dan een bod
+     * dat niet meer mag, en in een nieuwe ronde begin je niet meer bij nul.
+     */
+    if (s.fase === 'bieden') {
+      return <Bieden key={`${s.ronde}-${s.doorgeboden}`} s={s} ctx={ctx} />
+    }
     if (s.fase === 'verdelen') return <Verdelen s={s} ctx={ctx} />
     return <Uitslag s={s} ctx={ctx} />
   },
@@ -251,6 +308,7 @@ function Kop({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
     <div className="balk">
       <span className="kop-klein">
         Ronde {s.ronde}/{RONDES}
+        {s.doorgeboden > 0 ? ` · ${s.doorgeboden}e keer` : ''}
       </span>
       <span className="kop-klein">
         {s.pot === null ? `pot ${POT_MIN}–${s.potMax}` : `pot ${ctx.slokKort(s.pot)}`}
@@ -259,17 +317,58 @@ function Kop({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
   )
 }
 
+/** De melding dat er gelijk gestaan werd. Staat bij iedereen in beeld. */
+function GelijkMelding({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
+  if (s.gelijkOp <= 0) return null
+  const namen = s.bieders.map((u) => ctx.naam(u)).join(' en ')
+
+  return (
+    <Kaartje style={{ borderColor: 'var(--rood)' }}>
+      <div className="balk">
+        <strong>Zelfde bod!</strong>
+        <span className="klein" style={{ color: 'var(--rood)' }}>
+          allebei {s.gelijkOp}
+        </span>
+      </div>
+      <div className="klein zacht" style={{ marginTop: 2 }}>
+        {namen} boden hetzelfde. Zij moeten hoger — minstens {s.minBod}.
+      </div>
+    </Kaartje>
+  )
+}
+
 function Bieden({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
-  const [bod, zetBod] = useState(0)
+  // Begint op het minimum; de sleutel in View zet dit per biedronde opnieuw.
+  const [bod, zetBod] = useState(s.minBod)
+
+  const ikDoeMee = s.bieders.includes(ctx.ik)
   const ikKlaar = s.geboden.includes(ctx.ik)
   const mijnBod: number | undefined = ctx.prive?.bod
 
-  return (
-    <>
-      <Kop s={s} ctx={ctx} />
-
-      {ikKlaar ? (
+  /* ── Je bent uit de race: alleen kijken ── */
+  if (!ikDoeMee) {
+    return (
+      <>
+        <Kop s={s} ctx={ctx} />
         <div className="midden" style={{ gap: 10 }}>
+          <GelijkMelding s={s} ctx={ctx} />
+          <div style={{ fontSize: 50 }}>🍿</div>
+          <h2 style={{ textAlign: 'center', margin: 0 }}>Jij bent uit de race</h2>
+          <div className="klein zacht" style={{ textAlign: 'center', maxWidth: 320 }}>
+            Jouw bod blijft geheim tot het eind. Zij bieden tegen elkaar op.
+          </div>
+          <SpelerBalk spelers={ctx.spelers} actief={s.geboden} />
+        </div>
+      </>
+    )
+  }
+
+  if (ikKlaar) {
+    return (
+      <>
+        <Kop s={s} ctx={ctx} />
+        <div className="midden" style={{ gap: 10 }}>
+          <GelijkMelding s={s} ctx={ctx} />
           <div style={{ fontSize: 50 }}>🤫</div>
           <h2 style={{ textAlign: 'center' }}>
             Je bood {mijnBod !== undefined ? ctx.slok(mijnBod) : '—'}
@@ -279,61 +378,74 @@ function Bieden({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
           </div>
           <SpelerBalk spelers={ctx.spelers} actief={s.geboden} />
         </div>
-      ) : (
-        <>
-          <div className="midden" style={{ gap: 6 }}>
-            <Kaartje style={{ textAlign: 'center', borderColor: 'var(--goud)' }}>
-              <div className="kop-klein">In de pot zit</div>
-              <div style={{ fontSize: 30, fontWeight: 800, color: 'var(--goud)' }}>
-                {POT_MIN} – {s.potMax}
-              </div>
-              <div className="klein zacht">en je weet niet hoeveel</div>
-            </Kaartje>
+      </>
+    )
+  }
 
-            <div className="kop-klein" style={{ marginTop: 6 }}>
-              Jouw bod
-            </div>
-            <div className="reusachtig" style={{ fontSize: 'clamp(40px,14vw,72px)' }}>
-              {bod}
-            </div>
-            <div className="klein zacht" style={{ textAlign: 'center', maxWidth: 320 }}>
-              Zoveel drink je zelf als je het hoogste bod hebt. Daarna deel je de pot uit —
-              hoe groot die ook blijkt.
-            </div>
-            <SpelerBalk spelers={ctx.spelers} actief={s.geboden} />
-          </div>
+  const vast = bod >= s.potMax && s.minBod >= s.potMax
 
-          <div className="onderaan">
-            <div className="rij">
-              <GroteKnop
-                kleur="leeg"
-                enorm
-                uit={bod <= 0}
-                bijTik={() => {
-                  tril(8)
-                  zetBod(Math.max(0, bod - 1))
-                }}
-              >
-                −
-              </GroteKnop>
-              <GroteKnop
-                kleur="leeg"
-                enorm
-                uit={bod >= s.potMax}
-                bijTik={() => {
-                  tril(8)
-                  zetBod(Math.min(s.potMax, bod + 1))
-                }}
-              >
-                +
-              </GroteKnop>
+  return (
+    <>
+      <Kop s={s} ctx={ctx} />
+
+      <div className="midden" style={{ gap: 6 }}>
+        <GelijkMelding s={s} ctx={ctx} />
+
+        {s.gelijkOp <= 0 && (
+          <Kaartje style={{ textAlign: 'center', borderColor: 'var(--goud)' }}>
+            <div className="kop-klein">In de pot zit</div>
+            <div style={{ fontSize: 30, fontWeight: 800, color: 'var(--goud)' }}>
+              {POT_MIN} – {s.potMax}
             </div>
-            <GroteKnop kleur="goud" enorm bijTik={() => ctx.stuur('bied', { bod })}>
-              {bod === 0 ? 'Niets bieden' : `Bied ${bod}`}
-            </GroteKnop>
-          </div>
-        </>
-      )}
+            <div className="klein zacht">en je weet niet hoeveel</div>
+          </Kaartje>
+        )}
+
+        <div className="kop-klein" style={{ marginTop: 6 }}>
+          Jouw bod
+        </div>
+        <div className="reusachtig" style={{ fontSize: 'clamp(40px,14vw,72px)' }}>
+          {bod}
+        </div>
+        <div className="klein zacht" style={{ textAlign: 'center', maxWidth: 320 }}>
+          {vast
+            ? `Je zit op het maximum van ${s.potMax}. Komt de ander hier ook, dan drinken` +
+              ' jullie allebei en gaat de pot weg.'
+            : 'Zoveel drink je zelf als je het hoogste bod hebt. Daarna deel je de pot uit —' +
+              ' hoe groot die ook blijkt.'}
+        </div>
+        <SpelerBalk spelers={ctx.spelers} actief={s.geboden} />
+      </div>
+
+      <div className="onderaan">
+        <div className="rij">
+          <GroteKnop
+            kleur="leeg"
+            enorm
+            uit={bod <= s.minBod}
+            bijTik={() => {
+              tril(8)
+              zetBod(Math.max(s.minBod, bod - 1))
+            }}
+          >
+            −
+          </GroteKnop>
+          <GroteKnop
+            kleur="leeg"
+            enorm
+            uit={bod >= s.potMax}
+            bijTik={() => {
+              tril(8)
+              zetBod(Math.min(s.potMax, bod + 1))
+            }}
+          >
+            +
+          </GroteKnop>
+        </div>
+        <GroteKnop kleur="goud" enorm bijTik={() => ctx.stuur('bied', { bod })}>
+          {bod === 0 ? 'Niets bieden' : `Bied ${bod}`}
+        </GroteKnop>
+      </div>
     </>
   )
 }
@@ -379,7 +491,8 @@ function Verdelen({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
 
 function Uitslag({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
   const pot = s.pot ?? 0
-  const hoogste = s.gelijk.length > 0 ? (s.biedingen[s.gelijk[0]] ?? 0) : 0
+  const vast = s.vastgelopen.length > 0
+  const vastBod = vast ? (s.biedingen[s.vastgelopen[0]] ?? 0) : 0
 
   const rij = ctx.spelers
     .map((p) => ({
@@ -387,7 +500,7 @@ function Uitslag({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
       bod: s.biedingen[p.uid] ?? 0,
       kreeg: s.verdeeld[p.uid] ?? 0,
       won: s.winnaar === p.uid,
-      zatGelijk: s.gelijk.includes(p.uid),
+      liepVast: s.vastgelopen.includes(p.uid),
     }))
     .sort((a, b) => b.bod - a.bod)
 
@@ -406,21 +519,26 @@ function Uitslag({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
         <h2 style={{ textAlign: 'center', margin: 0 }}>
           {s.winnaar
             ? `${ctx.naam(s.winnaar)} won hem voor ${s.biedingen[s.winnaar] ?? 0}`
-            : hoogste > 0
-              ? 'Gelijkspel — de pot gaat weg'
-              : 'Niemand bood iets'}
+            : vast
+              ? `Allebei op ${vastBod} — de pot gaat weg`
+              : 'Niemand won de pot'}
         </h2>
         {!s.winnaar && (
-          <div className="klein zacht" style={{ textAlign: 'center' }}>
-            {hoogste > 0
-              ? 'Gedronken voor niets. Volgende ronde een nieuwe pot.'
+          <div className="klein zacht" style={{ textAlign: 'center', maxWidth: 320 }}>
+            {vast
+              ? 'Op het maximum kan niemand hoger bieden. Gedronken voor niets.'
               : 'Volgende ronde een nieuwe pot.'}
+          </div>
+        )}
+        {s.doorgeboden > 0 && (
+          <div className="klein zacht" style={{ textAlign: 'center' }}>
+            {s.doorgeboden}x doorgeboden
           </div>
         )}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flex: 1 }}>
-        {rij.map(({ p, bod, kreeg, won, zatGelijk }) => (
+        {rij.map(({ p, bod, kreeg, won, liepVast }) => (
           <div
             key={p.uid}
             className="kaartje balk"
@@ -429,7 +547,7 @@ function Uitslag({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
                 ? bod > pot
                   ? 'var(--goud)'
                   : 'var(--groen)'
-                : zatGelijk || kreeg > 0
+                : liepVast || kreeg > 0
                   ? 'var(--rood)'
                   : undefined,
             }}
@@ -443,9 +561,11 @@ function Uitslag({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
                 ? bod > pot
                   ? 'te veel geboden'
                   : 'goede deal'
-                : kreeg > 0
-                  ? `drinkt ${ctx.slokKort(kreeg)}`
-                  : '—'}
+                : liepVast
+                  ? 'liep vast'
+                  : kreeg > 0
+                    ? `drinkt ${ctx.slokKort(kreeg)}`
+                    : '—'}
             </span>
           </div>
         ))}

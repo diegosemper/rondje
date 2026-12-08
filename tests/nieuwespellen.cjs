@@ -73,30 +73,80 @@ const { bieden, potMaxVoor } = laad('games/bieden/index.tsx')
 }
 
 {
-  // Gelijkspel: allebei drinken, niemand deelt uit, en de pot gaat weg.
+  // Gelijkspel: alleen de top biedt opnieuw, en moet hoger.
   const t = start(bieden, 3)
   t.stuur('A', 'bied', { bod: 2 })
   t.stuur('B', 'bied', { bod: 2 })
-  t.stuur('C', 'bied', { bod: 0 })
+  t.stuur('C', 'bied', { bod: 1 })
 
-  gelijk('bieden: gelijkspel heeft geen winnaar', t.state.winnaar, null)
-  gelijk('bieden: beide bieders drinken', t.boek.gedronken, { A: 2, B: 2 })
-  gelijk('bieden: gelijkspel slaat het verdelen over', t.state.fase, 'uitslag')
-  eis('bieden: maar de pot komt wel in beeld', t.state.pot !== null)
+  gelijk('bieden: gelijkspel levert nog geen winnaar', t.state.winnaar, null)
+  gelijk('bieden: de pot blijft dicht', t.state.pot, null)
+  gelijk('bieden: er wordt doorgeboden', t.state.doorgeboden, 1)
+  gelijk('bieden: de melding staat op 2', t.state.gelijkOp, 2)
+  gelijk('bieden: alleen de top biedt opnieuw', t.state.bieders.sort(), ['A', 'B'])
+  gelijk('bieden: en moet hoger dan 2', t.state.minBod, 3)
+  gelijk('bieden: niemand drinkt van een gelijkspel', t.boek.gedronken, {})
+  gelijk('bieden: de biedronde begint leeg', t.state.geboden, [])
 
-  t.stuur('A', 'verder')
-  gelijk('bieden: de volgende ronde heeft een nieuwe dichte pot', t.state.pot, null)
-  gelijk('bieden: en een hogere bovengrens', t.state.potMax, 12)
-  gelijk('bieden: tweede ronde', t.state.ronde, 2)
+  // Wie uit de race is mag niet meer meebieden.
+  t.stuur('C', 'bied', { bod: 9 })
+  gelijk('bieden: C is uit de race', t.state.geboden, [])
+  // En onder het nieuwe minimum mag ook niet.
+  t.stuur('A', 'bied', { bod: 2 })
+  gelijk('bieden: lager dan het minimum wordt geweigerd', t.state.geboden, [])
+
+  t.stuur('A', 'bied', { bod: 5 })
+  t.stuur('B', 'bied', { bod: 3 })
+
+  gelijk('bieden: nu is er een winnaar', t.state.winnaar, 'A')
+  gelijk('bieden: hij drinkt zijn laatste bod', t.boek.gedronken, { A: 5 })
+  gelijk('bieden: de verliezer van het opbieden drinkt niets', t.boek.gedronken.B, undefined)
+  gelijk('bieden: het eerste bod van C staat er nog', t.state.biedingen.C, 1)
+  gelijk('bieden: daarna verdelen', t.state.fase, 'verdelen')
 }
 
 {
-  // Niemand biedt iets: geen slokken, pot gaat weg.
+  // Drie keer gelijk achter elkaar hoort te blijven doorlopen.
+  const t = start(bieden, 2)
+  for (const bod of [1, 2, 3]) {
+    t.stuur('A', 'bied', { bod })
+    t.stuur('B', 'bied', { bod })
+    gelijk(`bieden: gelijk op ${bod} geeft weer een biedronde`, t.state.gelijkOp, bod)
+    gelijk(`bieden: minimum na ${bod}`, t.state.minBod, bod + 1)
+  }
+  gelijk('bieden: drie keer doorgeboden', t.state.doorgeboden, 3)
+  t.stuur('A', 'bied', { bod: 5 })
+  t.stuur('B', 'bied', { bod: 4 })
+  gelijk('bieden: en dan toch een winnaar', t.state.winnaar, 'A')
+  gelijk('bieden: alleen de winnaar dronk', t.boek.gedronken, { A: 5 })
+}
+
+{
+  // Allemaal nul is ook gelijk: dan moet er toch geboden worden.
   const t = start(bieden, 2)
   t.stuur('A', 'bied', { bod: 0 })
   t.stuur('B', 'bied', { bod: 0 })
-  gelijk('bieden: nul tegen nul kost niemand iets', t.boek.gedronken, {})
-  gelijk('bieden: en niemand wint de pot', t.state.winnaar, null)
+  gelijk('bieden: nul tegen nul is gelijkspel', t.state.gelijkOp, 0)
+  gelijk('bieden: en dus minstens 1', t.state.minBod, 1)
+  gelijk('bieden: nog niemand dronk', t.boek.gedronken, {})
+}
+
+{
+  // Gelijk op de bovengrens: niemand kan hoger, de pot gaat weg.
+  const t = start(bieden, 2)
+  t.stuur('A', 'bied', { bod: 10 })
+  t.stuur('B', 'bied', { bod: 10 })
+  gelijk('bieden: op het maximum is er geen winnaar', t.state.winnaar, null)
+  gelijk('bieden: beiden drinken het maximum', t.boek.gedronken, { A: 10, B: 10 })
+  gelijk('bieden: en liepen vast', t.state.vastgelopen.sort(), ['A', 'B'])
+  gelijk('bieden: dat eindigt de ronde', t.state.fase, 'uitslag')
+  eis('bieden: de pot komt wel in beeld', t.state.pot !== null)
+
+  t.stuur('A', 'verder')
+  gelijk('bieden: daarna een nieuwe dichte pot', t.state.pot, null)
+  gelijk('bieden: zonder gelijkstand', t.state.gelijkOp, 0)
+  gelijk('bieden: en weer vanaf nul te bieden', t.state.minBod, 0)
+  gelijk('bieden: met een hogere bovengrens', t.state.potMax, 12)
 }
 
 {

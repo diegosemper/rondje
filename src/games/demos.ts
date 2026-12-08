@@ -18,7 +18,7 @@ export const DEMOS: Record<string, Beeld[]> = {
     { teken: '🔨', kop: 'De dichte pot', tekst: 'Er zit 5 tot 10 in. Hoeveel precies weet niemand.' },
     { knop: 'Bied 8', kop: 'Geheim bieden', tekst: 'Zoveel drink je zelf als je het hoogste bod hebt.' },
     { kop: 'Pot open: 5', tekst: 'Je bood 8 voor een pot van 5. Dat was een slechte deal.', slok: '8 drinken, 5 uitdelen' },
-    { kop: 'Elke ronde meer', tekst: 'De bovengrens loopt op naar 20. De ondergrens blijft 5.' },
+    { kop: 'Zelfde bod?', tekst: 'Dan moeten die twee hoger, tot er een bovenaan staat. De bovengrens loopt elke ronde op naar 20.' },
   ],
   durven: [
     { teken: '🔥', kop: 'De opdracht', tekst: '"Lees je laatste drie verzonden berichten voor."' },
