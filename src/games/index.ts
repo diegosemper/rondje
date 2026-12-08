@@ -4,8 +4,6 @@ import { testspel } from './testspel'
 import { hilo } from './hilo'
 import { wievanons } from './wievanons'
 import { bieden } from './bieden'
-import { durven } from './durven'
-import { rangschikken } from './rangschikken'
 import { bussen } from './bussen'
 import { imposter } from './imposter'
 import { dealer } from './dealer'
@@ -61,8 +59,8 @@ import { lift } from './lift'
  */
 export const ALLE_SPELLEN: GameModule[] = [
   bieden,
-  durven,
-  rangschikken,
+
+
   bussen,
   imposter,
   dealer,

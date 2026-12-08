@@ -20,18 +20,6 @@ export const DEMOS: Record<string, Beeld[]> = {
     { kop: 'Pot open: 5', tekst: 'Je bood 8 voor een pot van 5. Dat was een slechte deal.', slok: '8 drinken, 5 uitdelen' },
     { kop: 'Zelfde bod?', tekst: 'Dan moeten die twee hoger, tot er een bovenaan staat. De bovengrens loopt elke ronde op naar 20.' },
   ],
-  durven: [
-    { teken: '🔥', kop: 'De opdracht', tekst: '"Lees je laatste drie verzonden berichten voor."' },
-    { knop: 'Gedaan!', kop: 'Doen of drinken', tekst: 'Meteen drinken kost je 4. Doen is een gok.' },
-    { teken: '🗳️', kop: 'De tafel stemt', tekst: 'Was dat genoeg? De rest beslist, jij stemt niet mee.' },
-    { kop: 'Goedgekeurd', tekst: 'Je deelt 3 uit. Afgekeurd was 8 geweest.', slok: '3 uitdelen' },
-  ],
-  rangschikken: [
-    { teken: '🪜', kop: 'De stelling', tekst: '"Wie gaat als eerste trouwen?" Nummer 1 is als eerste.' },
-    { knop: '1. Sanne  2. Jij  3. Tim', kop: 'Jouw lijstje', tekst: 'Zet iedereen op een rij, jezelf erbij. Geheim.' },
-    { kop: 'De groep', tekst: 'Alle lijstjes bij elkaar geven de echte uitslag.' },
-    { kop: 'Ernaast', tekst: 'Wie de groep het slechtst aanvoelde drinkt, de beste deelt uit.', slok: '4 slokken' },
-  ],
   bussen: [
     { teken: '🚌', kop: 'Vier vragen', tekst: 'Rood of zwart? Je tikt, de kaart draait om.' },
     { kaarten: ['7♠'], kop: 'Fout', tekst: 'De eerste vraag kost er één.', slok: '1 slok' },
