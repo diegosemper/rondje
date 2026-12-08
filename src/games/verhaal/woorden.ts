@@ -216,4 +216,16 @@ export const WOORDEN: string[] = [
   'deurmat', 'deurbel', 'brievenbus', 'kijkgaatje', 'veiligheidsketting',
   'rookmelder', 'blusdeken', 'brandblusser', 'stofzuigerzak', 'dweilemmer',
   'wc-eend', 'ontstopper', 'gootsteenzeefje', 'vaatwastablet', 'afwasteiltje',
+  // ── nieuwe lading ──
+  'hotelsleutel', 'minibar', 'badjas', 'roomservice', 'nachtportier',
+  'ontbijtbuffet', 'kamernummer', 'logeermatras', 'veldbedje', 'tentharing',
+  'kampvuur', 'luchtbedpomp', 'campingtoilet', 'festivalbandje', 'muntenkaart',
+  'garderobebon', 'portiersjas', 'discobal', 'lichtshow', 'bierdouche',
+  'karaokeboek', 'spiegelwand', 'instapkaart', 'handbagage', 'douanebeambte',
+  'vliegtuigstoel', 'bagageband', 'reiskoffer', 'strandtas', 'zonnebrandfles',
+  'badlaken', 'snackautomaat', 'patatbakje', 'satéstokje', 'knoflooksaus',
+  'kebabmes', 'nachtwinkel', 'broodjeszaak', 'cocktailshaker', 'shotglaasje',
+  'likeurglas', 'zoutrandje', 'wijnvlek', 'flessenrek', 'drankkast',
+  'kratjes', 'nekkussen', 'ooglapje', 'ijszakje', 'wachtkamerstoel',
+  'receptiebalie', 'verwijsbrief', 'bloedprikje', 'weegschaal', 'bloeddrukband',
 ]

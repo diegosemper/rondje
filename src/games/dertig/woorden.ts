@@ -135,4 +135,16 @@ export const DERTIG_WOORDEN: string[] = [
   'een tatoeagestudio', 'een piercingnaald', 'een laserbehandeling', 'een litteken', 'een moedervlek',
   'een tandartsstoel', 'een verdoving', 'een beugel', 'een vulling', 'een wortelkanaal',
   'een wachtkamer', 'een oude tijdschrift', 'een receptioniste', 'een verwijsbrief', 'een bloedprik',
+  // ── nieuwe lading ──
+  'een nachtportier', 'een uitsmijter met een oortje', 'een garderobemedewerker', 'een barvrouw', 'een portier',
+  'een festivalcrew', 'een beveiliger', 'een hotelreceptie', 'een roomservicekar', 'een minibar',
+  'een ontbijtbuffet', 'een hotelbadjas', 'een kamersleutel', 'een vliegtuigmaaltijd', 'een handbagagebak',
+  'een douanecontrole', 'een instapkaart', 'een bagageband', 'een nekkussen', 'een slaapmasker',
+  'een campingtoilet', 'een tentharing', 'een luchtbed', 'een kampvuur', 'een koelbox',
+  'een zwembadtrap', 'een ligbed', 'een strandtas', 'een discobal', 'een lichtshow',
+  'een karaokebar', 'een bierdouche', 'een shotglas', 'een cocktailshaker', 'een tapkraan',
+  'een kurkentrekker', 'een limoenschijf', 'een zoutrandje', 'een ijsemmer', 'een nachtwinkel',
+  'een knoflooksaus', 'een satéstokje', 'een patatbakje', 'een snackautomaat', 'een broodjeszaak',
+  'een zuigplek', 'een datingprofiel', 'een krabmast', 'een hamsterrad', 'een goudvissenkom',
+  'een vogelhuisje', 'een vuurkorf', 'een barbecuetang', 'een fonduevork', 'een schommelbank',
 ]

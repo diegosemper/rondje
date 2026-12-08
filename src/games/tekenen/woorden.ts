@@ -93,4 +93,18 @@ export const TEKEN_WOORDEN: string[] = [
   'een beamer', 'een printerstoring', 'een volle inbox', 'een videobel', 'een deadline',
   'een verhuisdoos', 'een huurcontract', 'een lekkende kraan', 'een verstopte afvoer', 'een kookwekker',
   'een pizzadoos', 'een mayonaisezakje', 'een bezorgscooter', 'een kledingrek', 'een retourzending',
+  // ── nieuwe lading ──
+  'een nachtportier', 'een discobal', 'een karaokemicrofoon', 'een garderobebon', 'een bierdouche',
+  'een lichtshow', 'een barkruk', 'een cocktailshaker', 'een zoutrandje', 'een bierviltje',
+  'een shotje', 'een wijnrek', 'een flessenrek', 'een drankkast', 'een drankkarretje',
+  'een ijsklontje', 'een kebabspies', 'een knoflooksausje', 'een satéstokje', 'een patatzak',
+  'een snackautomaat', 'een broodje kroket', 'een bakje saus', 'een hotelsleutel', 'een minibar',
+  'een badjas', 'een roomservicekar', 'een ontbijtbuffet', 'een kamernummer', 'een hoteltelefoon',
+  'een instapkaart', 'een handbagagekoffer', 'een vliegtuigstoel', 'een nekkussen', 'een slaapmasker',
+  'een bagageband', 'een douanebalie', 'een campingtoilet', 'een tentharing', 'een luchtbed',
+  'een veldbed', 'een kampvuurtje', 'een slaapzak', 'een zaklamp', 'een muggennet',
+  'een zwembadtrap', 'een ligbed', 'een strandtas', 'een badlaken', 'een zwembandje',
+  'een duikbril', 'een zonnebrandfles', 'een fonduepan', 'een ooglapje', 'een thermometer',
+  'een bloeddrukband', 'een receptiebalie', 'een wachtkamerstoel', 'een verwijsbrief', 'een kotszakje',
+  'een ijszakje', 'een gemiste oproep',
 ]
