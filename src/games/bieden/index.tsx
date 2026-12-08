@@ -1,5 +1,6 @@
-import { berekenSlokken } from '../../engine/slokken'
 import { useState } from 'react'
+import { tussen } from '../../engine/random'
+import { berekenSlokken } from '../../engine/slokken'
 import type { Actie, GameModule, KijkContext, SpelContext } from '../../engine/types'
 import { GroteKnop, Kaartje, SpelerBalk, tril } from '../../ui/Basis'
 import { Verdeler } from '../../ui/Verdeler'
@@ -7,36 +8,49 @@ import { Verdeler } from '../../ui/Verdeler'
 /* ─────────────────────────────────────────────────────────────
    BLIND BIEDEN
 
-   Er ligt een pot slokken op tafel. Iedereen biedt tegelijk en in het geheim:
-   hoeveel slokken wil je zelf drinken om de hele pot te mogen uitdelen? De
-   hoogste bieder drinkt zijn bod en verdeelt de pot over de rest.
+   Er staat een pot slokken op tafel, maar niemand weet hoe groot. Je weet
+   alleen tussen welke grenzen hij ligt. Iedereen biedt tegelijk en in het
+   geheim: hoeveel slokken wil je zelf drinken om die pot te mogen uitdelen?
+   Hoogste bod wint, drinkt zijn bod, en verdeelt de pot over de rest.
 
-   WAAROM DIT WERKT. Je kunt niet rekenen, alleen gokken wat de rest doet. Bied
-   je laag, dan deel je waarschijnlijk niets uit; bied je hoog, dan drink je
-   meer dan nodig was. En dat je het mag uitdelen betekent niet dat het je iets
-   oplevert -- je drinkt echt, zij misschien.
+   WAAROM DE POT GEHEIM IS. Met een zichtbare pot is bieden rekenwerk: je zet
+   net iets minder in dan er in zit en je komt er altijd goed uit. Nu bied je op
+   iets wat je niet kent. Bied je 8 terwijl er 5 in zat, dan drink je er drie
+   meer dan je uitdeelt -- en dat is precies het risico waar het spel om draait.
 
-   BIJ GELIJKSPEL DRINKT NIEMAND VOOR NIETS. Zitten twee mensen op hetzelfde
-   hoogste bod, dan drinken ze allebei hun bod en deelt niemand uit. De pot
-   blijft liggen en groeit mee naar de volgende ronde. Zo wordt een gelijkspel
-   straf voor de bieders en winst voor wie zijn mond hield.
+   DE POT GROEIT MEE, DE ONDERGRENS NIET. In de eerste ronde zit er 5 tot 10 in,
+   en de bovengrens gaat elke ronde twee omhoog tot 20 in de laatste. De
+   ondergrens blijft 5: ook in de laatste ronde kan er dus bijna niets in zitten.
+   Dat is het hele punt van de latere rondes -- er valt meer te halen, maar de
+   kans dat je ernaast grijpt gaat niet weg.
 
-   Bieden mag ook nul. Doet iedereen dat, dan is dat een gelijkspel waar niemand
-   iets van drinkt en groeit de pot gewoon door. Dat is met opzet: een ronde
-   waarin de hele tafel bluft hoort te kunnen.
+   BIJ GELIJKSPEL DRINKT IEDEREEN VOOR NIETS. Zitten twee mensen op hetzelfde
+   hoogste bod, dan drinken ze allebei hun bod en gaat de pot weg zonder dat
+   iemand hem uitdeelt. Hoe groot hij was komt wel in beeld, want dat is het
+   leukste om te zien: twee mensen die acht drinken voor een pot van vijf die
+   niemand kreeg.
    ───────────────────────────────────────────────────────────── */
 
-const RONDES = 5
-/** De pot in de eerste ronde. */
-const POT_START = 4
-/** Hoeveel de pot per ronde groeit, los van wat er blijft liggen. */
-const POT_GROEI = 2
+const RONDES = 6
+/** Hoe weinig er altijd in de pot kan zitten, in elke ronde. */
+const POT_MIN = 5
+/** De bovengrens in de eerste ronde. */
+const POT_MAX_START = 10
+/** Hoeveel die bovengrens elke ronde omhoog gaat. */
+const POT_MAX_GROEI = 2
+
+/** De bovengrens van de pot in deze ronde. In de laatste ronde is dat 20. */
+export function potMaxVoor(ronde: number): number {
+  return POT_MAX_START + POT_MAX_GROEI * (ronde - 1)
+}
 
 interface BiedState {
   ronde: number
   fase: 'bieden' | 'uitslag' | 'verdelen'
-  /** wat er deze ronde te verdelen valt */
-  pot: number
+  /** de bovengrens van deze ronde; dit mag iedereen weten */
+  potMax: number
+  /** de pot, maar alleen zodra er onthuld is. Daarvoor null. */
+  pot: number | null
   /** wie er al geboden heeft; het bod zelf blijft geheim */
   geboden: string[]
   /** pas in de uitslag gevuld: wat iedereen bood */
@@ -47,18 +61,20 @@ interface BiedState {
   gelijk: string[]
   /** hoeveel er deze ronde bij wie terechtkwam */
   verdeeld: Record<string, number>
-  _geheim: { biedingen: Record<string, number> }
+  _geheim: { pot: number; biedingen: Record<string, number> }
   klaar: boolean
 }
 
-/** De pot van een ronde, als er niets is blijven liggen. */
-function potVoor(ronde: number): number {
-  return POT_START + POT_GROEI * (ronde - 1)
-}
-
-function nieuweRonde(s: BiedState, blijftLiggen: number) {
+function nieuweRonde(s: BiedState, ctx: SpelContext) {
   s.fase = 'bieden'
-  s.pot = potVoor(s.ronde) + blijftLiggen
+  s.potMax = potMaxVoor(s.ronde)
+  /*
+   * De echte pot gaat in `_geheim`. Dat deel van de stand wordt eruit gehaald
+   * voordat de stand naar de telefoons van de spelers gaat, dus hij is ook
+   * echt niet op te zoeken -- niet door goed te kijken en niet door te vragen.
+   */
+  s._geheim.pot = tussen(ctx.rng, POT_MIN, s.potMax)
+  s.pot = null
   s.geboden = []
   s.biedingen = {}
   s.winnaar = null
@@ -68,13 +84,14 @@ function nieuweRonde(s: BiedState, blijftLiggen: number) {
 }
 
 /**
- * Alle biedingen omdraaien.
+ * Alles omdraaien: de biedingen én de pot.
  *
  * Pas als iedereen geboden heeft. Zou het per bod gaan, dan zag wie laat is al
  * wat er geboden werd en hoefde hij alleen nog één hoger.
  */
 function onthul(s: BiedState, ctx: SpelContext) {
   s.biedingen = { ...s._geheim.biedingen }
+  s.pot = s._geheim.pot
 
   let hoogste = -1
   for (const n of Object.values(s.biedingen)) hoogste = Math.max(hoogste, n)
@@ -87,14 +104,18 @@ function onthul(s: BiedState, ctx: SpelContext) {
     s.winnaar = top[0]
     s.gelijk = []
     if (hoogste > 0) ctx.drink(s.winnaar, hoogste, `hoogste bod van ${hoogste}`)
-    ctx.log(`${ctx.naam(s.winnaar)} bood ${hoogste} en mag de pot van ${s.pot} verdelen`)
+    ctx.log(
+      `${ctx.naam(s.winnaar)} bood ${hoogste} — er zat ${s.pot} in de pot.` +
+        (hoogste > s.pot ? ' Mis gegokt.' : ''),
+    )
     s.fase = 'verdelen'
     return
   }
 
   /*
-   * Gelijkspel. Allemaal drinken, niemand deelt uit, en de pot blijft liggen.
-   * Bij een bod van nul valt er niets te drinken en schuift alleen de pot door.
+   * Gelijkspel. Allemaal drinken, en de pot gaat weg zonder uitgedeeld te
+   * worden. Bij een bod van nul valt er niets te drinken en verdwijnt alleen
+   * de pot.
    */
   s.winnaar = null
   s.gelijk = top
@@ -103,8 +124,9 @@ function onthul(s: BiedState, ctx: SpelContext) {
   }
   ctx.log(
     hoogste > 0
-      ? `Gelijkspel op ${hoogste}: ${top.map((u) => ctx.naam(u)).join(' en ')} drinken, de pot blijft liggen`
-      : `Niemand bood iets. De pot van ${s.pot} blijft liggen.`,
+      ? `Gelijkspel op ${hoogste}: ${top.map((u) => ctx.naam(u)).join(' en ')} drinken, ` +
+          `en de pot van ${s.pot} gaat weg.`
+      : `Niemand bood iets. De pot van ${s.pot} gaat weg.`,
   )
   s.fase = 'uitslag'
 }
@@ -112,12 +134,12 @@ function onthul(s: BiedState, ctx: SpelContext) {
 export const bieden: GameModule<BiedState> = {
   id: 'bieden',
   naam: 'Blind Bieden',
-  uitleg: 'Bied geheim hoeveel je zelf drinkt om de hele pot te mogen uitdelen.',
+  uitleg: 'Bied geheim op een pot die je niet ziet. Hoogste bod drinkt zijn bod en deelt uit.',
   regels: [
-    'Er ligt een pot slokken op tafel, en die groeit elke ronde.',
-    'Bied tegelijk en geheim: hoeveel drink je zelf om de pot te mogen uitdelen?',
-    'Hoogste bod wint, drinkt zijn bod, en verdeelt de pot over de rest.',
-    'Gelijkspel? Allebei drinken, niemand deelt uit, en de pot blijft liggen.',
+    'Er staat een pot op tafel, maar je weet niet hoe groot.',
+    'Bied tegelijk en geheim: hoeveel drink je zelf om die pot te mogen uitdelen?',
+    'Hoogste bod wint, drinkt zijn bod en deelt de pot uit. Soms is dat een slechte deal.',
+    'Gelijkspel? Allebei drinken, en de pot gaat weg.',
   ],
   minSpelers: 2,
   maxSpelers: 8,
@@ -129,17 +151,17 @@ export const bieden: GameModule<BiedState> = {
     const s: BiedState = {
       ronde: 1,
       fase: 'bieden',
-      pot: POT_START,
+      potMax: POT_MAX_START,
+      pot: null,
       geboden: [],
       biedingen: {},
       winnaar: null,
       gelijk: [],
       verdeeld: {},
-      _geheim: { biedingen: {} },
+      _geheim: { pot: POT_MIN, biedingen: {} },
       klaar: false,
     }
-    nieuweRonde(s, 0)
-    ctx.log(`De pot staat op ${s.pot}.`)
+    nieuweRonde(s, ctx)
     return s
   },
 
@@ -150,12 +172,12 @@ export const bieden: GameModule<BiedState> = {
       if (s.geboden.includes(actie.uid)) return
 
       /*
-       * Wat er binnenkomt komt van een telefoon, dus hier wordt het nagerekend.
-       * Hoger bieden dan de pot mag niet: dan drink je gegarandeerd meer dan je
-       * uitdeelt en is het geen keuze meer maar een fout.
+       * Dit komt van een telefoon, dus narekenen. Boven de bovengrens bieden
+       * mag niet: dan drink je gegarandeerd meer dan er in de pot kan zitten en
+       * is het geen keuze meer maar een fout.
        */
       const bod = Number(actie.payload?.bod)
-      if (!Number.isInteger(bod) || bod < 0 || bod > s.pot) return
+      if (!Number.isInteger(bod) || bod < 0 || bod > s.potMax) return
 
       s._geheim.biedingen[actie.uid] = bod
       s.geboden.push(actie.uid)
@@ -169,14 +191,15 @@ export const bieden: GameModule<BiedState> = {
 
     if (s.fase === 'verdelen' && actie.type === 'verdeel') {
       if (actie.uid !== s.winnaar) return
+      if (s.pot === null) return
 
       const ruw = actie.payload?.verdeling
       if (!ruw || typeof ruw !== 'object') return
 
       /*
-       * Dit komt van een telefoon, dus narekenen: alleen bestaande spelers,
-       * niet aan zichzelf, en de som moet precies de pot zijn. Anders deelt
-       * iemand met een aangepaste app meer uit dan er lag.
+       * Narekenen: alleen bestaande spelers, niet aan zichzelf, en de som moet
+       * precies de pot zijn. Anders deelt iemand met een aangepaste app meer
+       * uit dan er in zat.
        */
       const verwacht = berekenSlokken(s.pot, ctx.zwaarte)
       const schoon: Record<string, number> = {}
@@ -201,9 +224,6 @@ export const bieden: GameModule<BiedState> = {
     }
 
     if (s.fase === 'uitslag' && actie.type === 'verder') {
-      // Bij gelijkspel blijft de pot liggen; anders is hij uitgedeeld.
-      const blijftLiggen = s.winnaar ? 0 : s.pot
-
       if (s.ronde >= RONDES) {
         s.klaar = true
         ctx.wisPrive()
@@ -212,7 +232,7 @@ export const bieden: GameModule<BiedState> = {
       }
       s.ronde++
       ctx.wisPrive()
-      nieuweRonde(s, blijftLiggen)
+      nieuweRonde(s, ctx)
       return
     }
   },
@@ -232,7 +252,9 @@ function Kop({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
       <span className="kop-klein">
         Ronde {s.ronde}/{RONDES}
       </span>
-      <span className="kop-klein">pot {ctx.slokKort(s.pot)}</span>
+      <span className="kop-klein">
+        {s.pot === null ? `pot ${POT_MIN}–${s.potMax}` : `pot ${ctx.slokKort(s.pot)}`}
+      </span>
     </div>
   )
 }
@@ -253,23 +275,30 @@ function Bieden({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
             Je bood {mijnBod !== undefined ? ctx.slok(mijnBod) : '—'}
           </h2>
           <div className="klein zacht" style={{ textAlign: 'center', maxWidth: 320 }}>
-            Niemand ziet iets tot de laatste geboden heeft.
+            Niemand ziet iets tot de laatste geboden heeft. Dan pas gaat ook de pot open.
           </div>
           <SpelerBalk spelers={ctx.spelers} actief={s.geboden} />
         </div>
       ) : (
         <>
           <div className="midden" style={{ gap: 6 }}>
-            <div className="kop-klein">Jouw bod</div>
-            <div
-              className="reusachtig"
-              style={{ fontSize: 'clamp(40px,14vw,72px)', color: 'var(--goud)' }}
-            >
+            <Kaartje style={{ textAlign: 'center', borderColor: 'var(--goud)' }}>
+              <div className="kop-klein">In de pot zit</div>
+              <div style={{ fontSize: 30, fontWeight: 800, color: 'var(--goud)' }}>
+                {POT_MIN} – {s.potMax}
+              </div>
+              <div className="klein zacht">en je weet niet hoeveel</div>
+            </Kaartje>
+
+            <div className="kop-klein" style={{ marginTop: 6 }}>
+              Jouw bod
+            </div>
+            <div className="reusachtig" style={{ fontSize: 'clamp(40px,14vw,72px)' }}>
               {bod}
             </div>
             <div className="klein zacht" style={{ textAlign: 'center', maxWidth: 320 }}>
-              Zoveel drink je zelf als je wint. Daarna verdeel je de pot van{' '}
-              {ctx.slok(s.pot)} over de rest.
+              Zoveel drink je zelf als je het hoogste bod hebt. Daarna deel je de pot uit —
+              hoe groot die ook blijkt.
             </div>
             <SpelerBalk spelers={ctx.spelers} actief={s.geboden} />
           </div>
@@ -290,10 +319,10 @@ function Bieden({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
               <GroteKnop
                 kleur="leeg"
                 enorm
-                uit={bod >= s.pot}
+                uit={bod >= s.potMax}
                 bijTik={() => {
                   tril(8)
-                  zetBod(Math.min(s.pot, bod + 1))
+                  zetBod(Math.min(s.potMax, bod + 1))
                 }}
               >
                 +
@@ -311,6 +340,8 @@ function Bieden({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
 
 function Verdelen({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
   const ikWon = s.winnaar === ctx.ik
+  const pot = s.pot ?? 0
+  const bod = s.winnaar ? (s.biedingen[s.winnaar] ?? 0) : 0
 
   return (
     <>
@@ -318,11 +349,16 @@ function Verdelen({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
 
       {ikWon ? (
         <div className="onderaan">
+          <div className="klein zacht" style={{ textAlign: 'center', marginBottom: 6 }}>
+            {bod > pot
+              ? `Je bood ${bod} voor een pot van ${pot}. Dat was een slechte deal.`
+              : `Je bood ${bod} voor een pot van ${pot}.`}
+          </div>
           <Verdeler
             key={`${s.ronde}-${ctx.ik}`}
-            totaal={ctx.slokAantal(s.pot)}
+            totaal={ctx.slokAantal(pot)}
             ctx={ctx}
-            titel={`Je won de pot — verdeel ${ctx.slok(s.pot)}`}
+            titel={`De pot was ${ctx.slok(pot)} — verdeel hem`}
             bijKlaar={(verdeling) => ctx.stuur('verdeel', { verdeling })}
           />
         </div>
@@ -333,7 +369,7 @@ function Verdelen({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
             {s.winnaar ? ctx.naam(s.winnaar) : 'Niemand'} won de pot
           </h2>
           <div className="klein zacht" style={{ textAlign: 'center' }}>
-            Hij verdeelt {ctx.slok(s.pot)} over de rest. Even afwachten.
+            Er zat {ctx.slok(pot)} in, en hij bood {bod}. Even afwachten.
           </div>
         </div>
       )}
@@ -342,6 +378,9 @@ function Verdelen({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
 }
 
 function Uitslag({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
+  const pot = s.pot ?? 0
+  const hoogste = s.gelijk.length > 0 ? (s.biedingen[s.gelijk[0]] ?? 0) : 0
+
   const rij = ctx.spelers
     .map((p) => ({
       p,
@@ -357,16 +396,25 @@ function Uitslag({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
       <Kop s={s} ctx={ctx} />
 
       <div className="midden" style={{ gap: 4, flex: 0 }}>
+        <div className="kop-klein">Er zat in de pot</div>
+        <div
+          className="reusachtig"
+          style={{ fontSize: 'clamp(34px,12vw,60px)', color: 'var(--goud)' }}
+        >
+          {pot}
+        </div>
         <h2 style={{ textAlign: 'center', margin: 0 }}>
           {s.winnaar
-            ? `${ctx.naam(s.winnaar)} won de pot`
-            : s.gelijk.length > 0 && (s.biedingen[s.gelijk[0]] ?? 0) > 0
-              ? 'Gelijkspel — de pot blijft liggen'
+            ? `${ctx.naam(s.winnaar)} won hem voor ${s.biedingen[s.winnaar] ?? 0}`
+            : hoogste > 0
+              ? 'Gelijkspel — de pot gaat weg'
               : 'Niemand bood iets'}
         </h2>
         {!s.winnaar && (
           <div className="klein zacht" style={{ textAlign: 'center' }}>
-            De pot gaat mee naar de volgende ronde en groeit nog door.
+            {hoogste > 0
+              ? 'Gedronken voor niets. Volgende ronde een nieuwe pot.'
+              : 'Volgende ronde een nieuwe pot.'}
           </div>
         )}
       </div>
@@ -378,12 +426,12 @@ function Uitslag({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
             className="kaartje balk"
             style={{
               borderColor: won
-                ? 'var(--groen)'
-                : zatGelijk
+                ? bod > pot
+                  ? 'var(--goud)'
+                  : 'var(--groen)'
+                : zatGelijk || kreeg > 0
                   ? 'var(--rood)'
-                  : kreeg > 0
-                    ? 'var(--rood)'
-                    : undefined,
+                  : undefined,
             }}
           >
             <span>
@@ -391,7 +439,13 @@ function Uitslag({ s, ctx }: { s: BiedState; ctx: KijkContext }) {
               <span className="klein zacht"> · bood {bod}</span>
             </span>
             <span className="klein">
-              {won ? 'won de pot' : kreeg > 0 ? `drinkt ${ctx.slokKort(kreeg)}` : '—'}
+              {won
+                ? bod > pot
+                  ? 'te veel geboden'
+                  : 'goede deal'
+                : kreeg > 0
+                  ? `drinkt ${ctx.slokKort(kreeg)}`
+                  : '—'}
             </span>
           </div>
         ))}

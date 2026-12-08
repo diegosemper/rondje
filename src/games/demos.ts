@@ -15,10 +15,10 @@ import type { Beeld } from '../engine/demo'
 
 export const DEMOS: Record<string, Beeld[]> = {
   bieden: [
-    { teken: '🔨', kop: 'De pot', tekst: 'Er liggen 4 slokken op tafel, en de pot groeit elke ronde.' },
-    { knop: 'Bied 3', kop: 'Geheim bieden', tekst: 'Zoveel drink je zelf als je wint. Niemand ziet het van de ander.' },
-    { kop: 'Hoogste bod', tekst: 'Jij bood 3, de rest bleef lager. Je drinkt 3 en verdeelt de pot.', slok: '3 drinken, 4 uitdelen' },
-    { kop: 'Of gelijk', tekst: 'Zelfde hoogste bod? Allebei drinken, niemand deelt uit, de pot blijft liggen.' },
+    { teken: '🔨', kop: 'De dichte pot', tekst: 'Er zit 5 tot 10 in. Hoeveel precies weet niemand.' },
+    { knop: 'Bied 8', kop: 'Geheim bieden', tekst: 'Zoveel drink je zelf als je het hoogste bod hebt.' },
+    { kop: 'Pot open: 5', tekst: 'Je bood 8 voor een pot van 5. Dat was een slechte deal.', slok: '8 drinken, 5 uitdelen' },
+    { kop: 'Elke ronde meer', tekst: 'De bovengrens loopt op naar 20. De ondergrens blijft 5.' },
   ],
   durven: [
     { teken: '🔥', kop: 'De opdracht', tekst: '"Lees je laatste drie verzonden berichten voor."' },

@@ -10,52 +10,70 @@ const { laad } = require('./bundel.cjs')
 const { start } = require('./tafel.cjs')
 const { eis, gelijk, uitslag } = require('./keur.cjs')
 
-/* ─── Blind Bieden ──────────────────────────────────────────── */
+/* ─── Blind Bieden ───────────────────────────── */
 
-const { bieden } = laad('games/bieden/index.tsx')
+const { bieden, potMaxVoor } = laad('games/bieden/index.tsx')
+
+{
+  // De bovengrens loopt van 10 in de eerste ronde naar 20 in de laatste.
+  gelijk('bieden: eerste ronde tot 10', potMaxVoor(1), 10)
+  gelijk('bieden: zesde ronde tot 20', potMaxVoor(6), 20)
+  for (let r = 1; r <= 6; r++) {
+    gelijk(`bieden: ronde ${r} gaat met twee omhoog`, potMaxVoor(r), 10 + 2 * (r - 1))
+  }
+}
 
 {
   const t = start(bieden, 3)
-  gelijk('bieden: pot begint op 4', t.state.pot, 4)
   gelijk('bieden: begint met bieden', t.state.fase, 'bieden')
+  gelijk('bieden: de pot is nog dicht', t.state.pot, null)
+  gelijk('bieden: maar de bovengrens staat er wel', t.state.potMax, 10)
+  eis(
+    'bieden: de echte pot ligt binnen de grenzen',
+    t.state._geheim.pot >= 5 && t.state._geheim.pot <= 10,
+    `${t.state._geheim.pot}`,
+  )
 
-  // Een bod hoger dan de pot hoort geweigerd te worden.
-  t.stuur('A', 'bied', { bod: 99 })
-  gelijk('bieden: bod boven de pot wordt geweigerd', t.state.geboden, [])
+  // Een bod boven de bovengrens hoort geweigerd te worden.
+  t.stuur('A', 'bied', { bod: 11 })
+  gelijk('bieden: bod boven de bovengrens wordt geweigerd', t.state.geboden, [])
   t.stuur('A', 'bied', { bod: -1 })
   gelijk('bieden: negatief bod wordt geweigerd', t.state.geboden, [])
   t.stuur('A', 'bied', { bod: 1.5 })
   gelijk('bieden: half bod wordt geweigerd', t.state.geboden, [])
 
-  t.stuur('A', 'bied', { bod: 3 })
+  t.stuur('A', 'bied', { bod: 8 })
   gelijk('bieden: bod is geheim tot het eind', t.state.biedingen, {})
-  t.stuur('A', 'bied', { bod: 4 })
+  gelijk('bieden: en de pot ook', t.state.pot, null)
+  t.stuur('A', 'bied', { bod: 10 })
   gelijk('bieden: twee keer bieden kan niet', t.state.geboden, ['A'])
 
   t.stuur('B', 'bied', { bod: 1 })
   t.stuur('C', 'bied', { bod: 0 })
 
+  const pot = t.state._geheim.pot
   gelijk('bieden: hoogste bod wint', t.state.winnaar, 'A')
-  gelijk('bieden: de winnaar drinkt zijn bod', t.boek.gedronken, { A: 3 })
+  gelijk('bieden: de pot gaat pas nu open', t.state.pot, pot)
+  gelijk('bieden: de winnaar drinkt zijn bod', t.boek.gedronken, { A: 8 })
   gelijk('bieden: daarna verdelen', t.state.fase, 'verdelen')
 
   // Alleen de winnaar verdeelt, en de som moet precies de pot zijn.
-  t.stuur('B', 'verdeel', { verdeling: { A: 4 } })
+  t.stuur('B', 'verdeel', { verdeling: { A: pot } })
   gelijk('bieden: een ander mag niet verdelen', t.state.fase, 'verdelen')
-  t.stuur('A', 'verdeel', { verdeling: { B: 2 } })
+  t.stuur('A', 'verdeel', { verdeling: { B: pot - 1 } })
   gelijk('bieden: te weinig verdelen wordt geweigerd', t.state.fase, 'verdelen')
-  t.stuur('A', 'verdeel', { verdeling: { B: 2, C: 3 } })
+  t.stuur('A', 'verdeel', { verdeling: { B: pot + 1 } })
   gelijk('bieden: te veel verdelen wordt geweigerd', t.state.fase, 'verdelen')
-  t.stuur('A', 'verdeel', { verdeling: { A: 4 } })
+  t.stuur('A', 'verdeel', { verdeling: { A: pot } })
   gelijk('bieden: aan jezelf verdelen wordt geweigerd', t.state.fase, 'verdelen')
 
-  t.stuur('A', 'verdeel', { verdeling: { B: 3, C: 1 } })
-  gelijk('bieden: de pot komt aan', t.boek.gedronken, { A: 3, B: 3, C: 1 })
+  t.stuur('A', 'verdeel', { verdeling: { B: pot - 1, C: 1 } })
+  gelijk('bieden: de pot komt aan', t.boek.gedronken, { A: 8, B: pot - 1, C: 1 })
   gelijk('bieden: dan de uitslag', t.state.fase, 'uitslag')
 }
 
 {
-  // Gelijkspel: allebei drinken, niemand deelt uit, de pot blijft liggen.
+  // Gelijkspel: allebei drinken, niemand deelt uit, en de pot gaat weg.
   const t = start(bieden, 3)
   t.stuur('A', 'bied', { bod: 2 })
   t.stuur('B', 'bied', { bod: 2 })
@@ -64,31 +82,40 @@ const { bieden } = laad('games/bieden/index.tsx')
   gelijk('bieden: gelijkspel heeft geen winnaar', t.state.winnaar, null)
   gelijk('bieden: beide bieders drinken', t.boek.gedronken, { A: 2, B: 2 })
   gelijk('bieden: gelijkspel slaat het verdelen over', t.state.fase, 'uitslag')
+  eis('bieden: maar de pot komt wel in beeld', t.state.pot !== null)
 
   t.stuur('A', 'verder')
-  gelijk('bieden: de pot blijft liggen en groeit', t.state.pot, 4 + 2 + 4)
+  gelijk('bieden: de volgende ronde heeft een nieuwe dichte pot', t.state.pot, null)
+  gelijk('bieden: en een hogere bovengrens', t.state.potMax, 12)
   gelijk('bieden: tweede ronde', t.state.ronde, 2)
 }
 
 {
-  // Niemand biedt iets: geen slokken, pot schuift door.
+  // Niemand biedt iets: geen slokken, pot gaat weg.
   const t = start(bieden, 2)
   t.stuur('A', 'bied', { bod: 0 })
   t.stuur('B', 'bied', { bod: 0 })
   gelijk('bieden: nul tegen nul kost niemand iets', t.boek.gedronken, {})
-  gelijk('bieden: en de pot blijft liggen', t.state.winnaar, null)
+  gelijk('bieden: en niemand wint de pot', t.state.winnaar, null)
 }
 
 {
-  // Vijf rondes en dan klaar.
+  // Zes rondes, en de pot blijft overal binnen zijn grenzen.
   const t = start(bieden, 2)
-  for (let r = 1; r <= 5; r++) {
+  for (let r = 1; r <= 6; r++) {
+    gelijk(`bieden: ronde ${r} heeft de goede bovengrens`, t.state.potMax, potMaxVoor(r))
+    eis(
+      `bieden: ronde ${r} zit tussen 5 en ${potMaxVoor(r)}`,
+      t.state._geheim.pot >= 5 && t.state._geheim.pot <= potMaxVoor(r),
+      `${t.state._geheim.pot}`,
+    )
+    const pot = t.state._geheim.pot
     t.stuur('A', 'bied', { bod: 1 })
     t.stuur('B', 'bied', { bod: 0 })
-    t.stuur('A', 'verdeel', { verdeling: { B: t.state.pot } })
+    t.stuur('A', 'verdeel', { verdeling: { B: pot } })
     t.stuur('A', 'verder')
   }
-  eis('bieden: na vijf rondes klaar', t.boek.klaar && t.state.klaar)
+  eis('bieden: na zes rondes klaar', t.boek.klaar && t.state.klaar)
 }
 
 /* ─── Durven of Drinken ─────────────────────────────────────── */
