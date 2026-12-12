@@ -52,6 +52,27 @@ export const LAAD_TEKSTEN: string[] = [
   'Aan het hopen dat er brood in huis is…',
   'De ochtend van morgen aan het negeren…',
   'Aan het controleren of iedereen nog rechtop zit…',
+  // ── kerst ──
+  'De boom aan het optuigen…',
+  'Lampjes aan het ontwarren…',
+  'Het kapotte lampje aan het zoeken…',
+  'Glühwein aan het opwarmen…',
+  'De kerstmuts aan het rechttrekken…',
+  'Pakjes aan het schudden…',
+  'Het bonnetje uit het pakje aan het halen…',
+  'Kerstmuziek aan het opzetten…',
+  'Dezelfde kerstplaat aan het herhalen…',
+  'Sneeuw aan het bestellen…',
+  'Aan het uitleggen waarom er geen sneeuw is…',
+  'De kerstkaart aan het verkeerde adres aan het sturen…',
+  'Aan het bedenken wat je tegen je schoonfamilie zegt…',
+  'Het gourmetstel aan het afstoffen…',
+  'Kerstdiner aan het laten aanbranden…',
+  'De kalkoen aan het opgeven…',
+  'Een lootje aan het trekken…',
+  'Het surprise-gedicht aan het uitstellen…',
+  'De cadeaubon van vorig jaar aan het terugvinden…',
+  'Aan het doen alsof je blij bent met sokken…',
 ]
 
 export function Splash({ tekst, ondertitel }: { tekst?: string; ondertitel?: string }) {

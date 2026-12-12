@@ -18,15 +18,23 @@ export const MIN_SPELERS = 2
 /** Geen I, O, 1 of 0 — die worden verkeerd overgetypt in een donkere kroeg. */
 const CODE_LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ'
 
-/** Ruime keuze; ze staan in een strip die je opzij schuift. */
+/**
+ * Ruime keuze; ze staan in een strip die je opzij schuift.
+ *
+ * De kerstfiguren staan vooraan, want die strip schuift van links naar
+ * rechts en wat je niet ziet kies je niet. De rest staat er gewoon nog
+ * achter: niet iedereen wil een rendier zijn.
+ */
 export const EMOJIS = [
+  '🎅', '🤶', '🦌', '⛄', '🎄', '🎁', '🔔', '🧦',
+  '❄️', '🕯️', '🍪', '🧣', '⭐', '🛷', '🧑‍🎄', '🪵',
   '🍺', '🍷', '🥃', '🍸', '🍹', '🥂', '🍾', '🧃',
   '🦆', '🐙', '🦖', '🐸', '🦩', '🐧', '🦊', '🐨',
   '🐼', '🐷', '🐮', '🦁', '🐵', '🦉', '🦅', '🦀',
   '🦈', '🐢', '🦔', '🐝', '🦋', '🐌', '🦥', '🦦',
   '👻', '🤖', '🎃', '🦄', '👽', '🤠', '🥸', '🧙',
-  '🧟', '🧜', '🦸', '🥷', '🎅', '🤡', '💀', '👹',
-  '⚡', '🔥', '🌈', '⭐', '🍕', '🌮', '🍔', '🥑',
+  '🧟', '🧜', '🦸', '🥷', '🤡', '💀', '👹',
+  '⚡', '🔥', '🌈', '🍕', '🌮', '🍔', '🥑',
 ]
 
 export function maakCode(): string {

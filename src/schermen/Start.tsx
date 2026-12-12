@@ -92,7 +92,7 @@ export function Start({
         <div className="plank">
           <div className="plank-kop">
             1 · Wie ben je?
-            <small>tik op je poppetje</small>
+            <small>tik op je poppetje — de kerstfiguren staan vooraan</small>
           </div>
 
           <div className="poppetjes">
@@ -161,7 +161,7 @@ export function Start({
         {/* ── Beginnen ── */}
         <div className="onderaan" style={{ marginTop: 'auto' }}>
           <button className="plaat" disabled={!naamOk || bezig} onClick={nieuweLobby}>
-            🍻 Nieuwe lobby
+            🎁 Nieuwe lobby
           </button>
 
           <div className="kroeg-kop" style={{ marginTop: 4 }}>

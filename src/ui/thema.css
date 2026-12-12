@@ -8,26 +8,44 @@
    · niets om te lezen tijdens het spel
    ───────────────────────────────────────────────────────────── */
 
-/* Alles draait op deze handvol kleuren. Ze omzetten van donkergrijs naar
-   warm hout kleurde in één klap alle 42 spellen mee — de spelschermen zijn
-   nooit per stuk aangepast. */
-:root {
-  --achtergrond: #2c1808;
-  --vlak: #6a3f14;
-  --vlak-hoog: #8b5720;
-  --rand: #b9843c;
+/* ─────────────────────────────────────────────────────────────
+   DE KERSTEDITIE
 
-  --tekst: #ffeecd;
-  --tekst-zacht: #d3ab77;
+   Alles draait op deze handvol kleuren. Ze omzetten kleurt in één klap alle
+   spellen mee — de spelschermen zijn nooit per stuk aangepast. Eerst was het
+   donkergrijs, daarna warm hout, en nu dennengroen met goud en rood.
+
+   Wil je de kroegversie terug, dan is dit het blok dat je omzet:
+     --achtergrond #2c1808   --vlak #6a3f14   --vlak-hoog #8b5720
+     --rand #b9843c          --tekst-zacht #d3ab77
+   plus de body-achtergrond hieronder en het blok .kroeg verderop.
+
+   Rood blijft wel gereserveerd voor drinken: de panelen zijn daarom groen en
+   niet rood, ook al is dat met kerst verleidelijk. Zou een gewoon paneel
+   rood worden, dan betekent rood opeens niets meer tijdens een spel.
+   ───────────────────────────────────────────────────────────── */
+:root {
+  --achtergrond: #09261a;
+  --vlak: #165235;
+  --vlak-hoog: #1d6c45;
+  --rand: #d9ac5c;
+
+  --tekst: #fff6e4;
+  --tekst-zacht: #c6d6c4;
 
   --goud: #ffd166;
-  --goud-donker: #7a4e0e;
+  --goud-donker: #8a6410;
   --rood: #e8453c;
   --rood-donker: #6d1d19;
   --groen: #35c46b;
   --groen-donker: #14512c;
   --blauw: #4c8dff;
   --paars: #9b6cf0;
+
+  /* Alleen voor de kerstversiering: de diepe kerstrode panelen van het
+     beginscherm. Het dennengroen staat hierboven al als --vlak-hoog. */
+  --kerstrood: #8e2028;
+  --kerstrood-donker: #5d1119;
 
   --straal: 18px;
   --straal-klein: 10px;
@@ -49,13 +67,22 @@ body,
 }
 
 body {
-  /* Een stilstaande kroegondergrond op élk scherm. Zonder bewegende
-     lichtvlekken: die staan alleen op het begin- en opstartscherm, want
-     tijdens een spel moet je een kaart kunnen aflezen. */
+  /* Een stilstaande winterondergrond op élk scherm: dennengroen met een
+     warme gloed van boven en een laagje stilstaande sneeuw erover.
+
+     De sneeuw ligt stil en valt niet. Vallende sneeuw staat alleen op het
+     begin- en opstartscherm, want tijdens een spel moet je een kaart kunnen
+     aflezen en geen behang bewonderen. */
   background:
-    radial-gradient(ellipse 80% 45% at 50% -8%, rgba(255, 196, 92, 0.22), transparent 70%),
-    radial-gradient(ellipse 95% 55% at 50% 42%, rgba(168, 100, 31, 0.55), transparent 78%),
-    linear-gradient(180deg, #5a3410 0%, #3a210b 55%, #241306 100%);
+    radial-gradient(circle at 12% 18%, rgba(255, 255, 255, 0.5) 0 1.2px, transparent 1.6px),
+    radial-gradient(circle at 73% 9%, rgba(255, 255, 255, 0.4) 0 1.4px, transparent 1.8px),
+    radial-gradient(circle at 34% 62%, rgba(255, 255, 255, 0.35) 0 1.1px, transparent 1.5px),
+    radial-gradient(circle at 88% 47%, rgba(255, 255, 255, 0.4) 0 1.3px, transparent 1.7px),
+    radial-gradient(circle at 56% 85%, rgba(255, 255, 255, 0.3) 0 1.2px, transparent 1.6px),
+    radial-gradient(ellipse 80% 45% at 50% -8%, rgba(255, 214, 130, 0.18), transparent 70%),
+    radial-gradient(ellipse 95% 55% at 50% 42%, rgba(26, 120, 76, 0.5), transparent 78%),
+    linear-gradient(180deg, #12482f 0%, #0d3524 55%, #071d14 100%);
+  background-size: 180px 180px, 230px 230px, 150px 150px, 290px 290px, 210px 210px, auto, auto, auto;
   background-color: var(--achtergrond);
   background-attachment: fixed;
   color: var(--tekst);
@@ -156,7 +183,12 @@ button {
   cursor: pointer;
 }
 
-/* Knoppen als plaquettes: ze staan iets op en zakken in als je drukt. */
+/* Knoppen als plaquettes: ze staan iets op en zakken in als je drukt.
+
+   De gewone knop is donker dennengroen en niet het frissere groen van
+   .knop.groen. Dat verschil moet groot blijven: groen betekent in deze app
+   "goed" of "ja", en als een neutrale knop dezelfde kleur heeft betekent het
+   niets meer. Donker en mat tegenover licht en fris. */
 .knop {
   display: flex;
   align-items: center;
@@ -166,14 +198,14 @@ button {
   min-height: 64px;
   padding: 16px 20px;
   border-radius: var(--straal);
-  background: linear-gradient(180deg, #9a6329, #6f4318);
+  background: linear-gradient(180deg, #1d5f3f, #133f2b);
   color: var(--tekst);
   font-size: 20px;
   font-weight: 800;
   border: 2px solid rgba(255, 220, 160, 0.3);
   box-shadow:
     inset 0 2px 0 rgba(255, 230, 180, 0.22),
-    0 4px 0 #40240a,
+    0 4px 0 #0f3b27,
     0 8px 16px rgba(0, 0, 0, 0.35);
   transition: transform 0.06s ease, box-shadow 0.06s ease;
 }
@@ -182,7 +214,7 @@ button {
   transform: translateY(3px);
   box-shadow:
     inset 0 2px 0 rgba(255, 230, 180, 0.2),
-    0 1px 0 #40240a,
+    0 1px 0 #0f3b27,
     0 3px 8px rgba(0, 0, 0, 0.35);
 }
 
@@ -194,11 +226,11 @@ button {
 
 .knop.goud {
   background: linear-gradient(180deg, #fff2c4 0%, #ffd166 40%, #eda01c 100%);
-  color: #4a2a0d;
+  color: #6b1420;
   border-color: #fff6dd;
   box-shadow:
     inset 0 2px 0 rgba(255, 255, 255, 0.6),
-    0 5px 0 #a86c10,
+    0 5px 0 #a87a10,
     0 9px 18px rgba(0, 0, 0, 0.4);
 }
 
@@ -251,13 +283,14 @@ button {
 
 /* ── Vlakken ────────────────────────────────────────────────── */
 
-/* Vlakken zijn houten panelen met een lichte bies, net als op het
-   beginscherm. Zo hoeft geen enkel spel zijn eigen opmaak te kennen. */
+/* Vlakken zijn dennengroene panelen met een gouden bies. Zo hoeft geen
+   enkel spel zijn eigen opmaak te kennen: één kleur hier verandert ze
+   allemaal tegelijk. */
 .kaartje {
   background:
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 9px),
-    linear-gradient(180deg, #8b5720, #6a3f14);
-  border: 2px solid #b9843c;
+    linear-gradient(180deg, #1d6c45, #165235);
+  border: 2px solid #d9ac5c;
   border-radius: var(--straal);
   padding: 14px;
   box-shadow:
@@ -398,11 +431,19 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .bel,
-  .feest::before {
+  .feest::before,
+  .lampje,
+  .vlek {
     animation: none;
   }
   .bel {
     opacity: 0.5;
+  }
+  /* Stilgezette vlokken zouden allemaal op dezelfde hoogte blijven hangen en
+     een streep vormen. Dan liever helemaal weg: de stilstaande sneeuw in de
+     achtergrond van de body blijft gewoon staan. */
+  .vlek {
+    display: none;
   }
 }
 
@@ -410,9 +451,12 @@ button {
 
 .logo {
   border-radius: 28px;
+  /* Een gouden gloed in plaats van de oranje lampgloed van de kroegversie,
+     en een rood randje eromheen als een kerstbal aan de boom. */
   box-shadow:
-    0 14px 40px rgba(0, 0, 0, 0.5),
-    0 0 60px rgba(245, 145, 30, 0.35);
+    0 0 0 3px rgba(178, 44, 51, 0.9),
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 60px rgba(255, 209, 102, 0.4);
 }
 
 .logo.wiebel {
@@ -430,11 +474,16 @@ button {
 }
 
 /* ─────────────────────────────────────────────────────────────
-   DE KROEG — alleen het beginscherm
+   DE KERSTKAMER — alleen het beginscherm
 
-   Warm hout, laag licht en veel goud. Bewust afgebakend met .kroeg: de
-   spelschermen blijven donker en rustig, want daar moet je een kaart kunnen
-   aflezen en geen sfeer bewonderen.
+   Dennengroen, een slinger lampjes langs de bovenrand en sneeuw die naar
+   beneden dwarrelt. Bewust afgebakend met .kroeg: de spelschermen blijven
+   rustig, want daar moet je een kaart kunnen aflezen en geen sfeer
+   bewonderen.
+
+   De naam .kroeg is blijven staan omdat hij in vijf schermen wordt gebruikt;
+   het is nog steeds dezelfde kamer, alleen versierd. De kroegversie van dit
+   blok staat in de geschiedenis van dit bestand.
 
    Alles is met verlopen gemaakt, zonder plaatjes. Dat scheelt laadtijd en het
    schaalt mee met elk schermformaat.
@@ -447,21 +496,21 @@ button {
   overflow: hidden;
   pointer-events: none;
   background:
-    radial-gradient(ellipse 70% 45% at 50% -5%, rgba(255, 196, 92, 0.55), transparent 70%),
-    radial-gradient(ellipse 90% 60% at 50% 40%, #a8641f, transparent 75%),
-    linear-gradient(180deg, #6b3d13 0%, #4a2a0d 55%, #2c1808 100%);
+    radial-gradient(ellipse 70% 40% at 50% -5%, rgba(255, 214, 130, 0.3), transparent 70%),
+    radial-gradient(ellipse 90% 60% at 50% 42%, #186945, transparent 75%),
+    linear-gradient(180deg, #16553a 0%, #0e3a27 55%, #06180f 100%);
 }
 
-/* De lamp boven de tafel. */
+/* Het licht dat van de slinger af komt. */
 .kroeg::before {
   content: '';
   position: absolute;
   left: 50%;
-  top: -30vh;
+  top: -34vh;
   width: 90vmax;
   height: 70vh;
   transform: translateX(-50%);
-  background: radial-gradient(ellipse 32% 50% at 50% 100%, rgba(255, 214, 130, 0.4), transparent 70%);
+  background: radial-gradient(ellipse 36% 50% at 50% 100%, rgba(255, 226, 170, 0.32), transparent 70%);
 }
 
 /* Donkere randen, zodat het midden oplicht. */
@@ -469,30 +518,106 @@ button {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse 78% 62% at 50% 45%, transparent 45%, rgba(20, 10, 3, 0.72) 100%);
+  background: radial-gradient(ellipse 78% 62% at 50% 45%, transparent 45%, rgba(2, 16, 10, 0.74) 100%);
 }
 
-/* Warme lichtvlekken die traag omhoog drijven. */
+/* ── De slinger langs de bovenrand ──────────────────────────── */
+
+.slinger {
+  position: absolute;
+  /* Boven de donkere randen van .kroeg::after uit, anders dooft de vignet de
+     lampjes juist aan de bovenrand waar ze hangen. */
+  z-index: 1;
+  top: calc(var(--veilig-boven) + 2px);
+  left: 0;
+  right: 0;
+  height: 26px;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+}
+
+/* Het snoer waar de lampjes aan hangen: een flauwe boog in het donker. */
+.slinger::before {
+  content: '';
+  position: absolute;
+  left: -2%;
+  right: -2%;
+  top: 7px;
+  height: 14px;
+  border-top: 2px solid rgba(0, 0, 0, 0.45);
+  border-radius: 50% / 100% 100% 0 0;
+}
+
+.lampje {
+  position: relative;
+  width: 11px;
+  height: 11px;
+  border-radius: 99px;
+  background: var(--lamp, #ffd166);
+  /* Twee schaduwen in dezelfde kleur: een harde kern en een wijde waas. Dat
+     leest als een lampje dat echt licht geeft in plaats van een gekleurde
+     stip. */
+  box-shadow:
+    0 0 8px 1px var(--lamp, #ffd166),
+    0 0 20px 5px var(--lamp, #ffd166);
+  opacity: 0.78;
+  animation: twinkel 3.4s ease-in-out infinite;
+}
+
+@keyframes twinkel {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.88);
+  }
+}
+
+/* Sneeuw die traag naar beneden dwarrelt. */
 .vlek {
   position: absolute;
-  bottom: -14vh;
+  top: -14vh;
   border-radius: 99px;
-  background: radial-gradient(circle at 34% 32%, rgba(255, 226, 160, 0.5), rgba(255, 170, 60, 0.12) 62%, transparent 70%);
-  filter: blur(1px);
-  animation-name: stijg;
+  background: radial-gradient(circle at 36% 32%, rgba(255, 255, 255, 0.85), rgba(226, 240, 255, 0.35) 55%, transparent 70%);
+  filter: blur(0.4px);
+  animation-name: daal;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
-/* Een houten paneel met een lichte rand, zoals een plank met bies. */
+@keyframes daal {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.6);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(120vh) translateX(26px) scale(1);
+    opacity: 0;
+  }
+}
+
+/* De twee planken van het beginscherm: diep kerstrood met een gouden bies,
+   als een cadeaudoos. Dit is de enige plek in de app waar rood een gewoon
+   paneel mag zijn — op een spelscherm betekent rood drinken, maar hier valt
+   er niets te drinken. */
 .plank {
   position: relative;
   border-radius: 18px;
   padding: 12px;
   background:
-    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 9px),
-    linear-gradient(180deg, #8b5720, #6a3f14);
-  border: 2px solid #c99244;
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, transparent 2px 9px),
+    linear-gradient(180deg, var(--kerstrood), var(--kerstrood-donker));
+  border: 2px solid #e0b464;
   box-shadow:
     inset 0 2px 0 rgba(255, 220, 160, 0.28),
     inset 0 -3px 8px rgba(0, 0, 0, 0.35),
@@ -505,7 +630,7 @@ button {
   font-weight: 800;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #ffe9c2;
+  color: #ffdf9e;
   text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
   margin-bottom: 10px;
 }
@@ -519,7 +644,7 @@ button {
   color: rgba(255, 233, 194, 0.65);
 }
 
-/* ── Poppetjes als houten tegels ────────────────────────────── */
+/* ── Poppetjes als cadeaulabels ─────────────────────────────── */
 
 .poppetjes {
   display: flex;
@@ -544,19 +669,23 @@ button {
   display: grid;
   place-items: center;
   scroll-snap-align: center;
-  background: linear-gradient(180deg, #9a6329, #6f4318);
-  border: 2px solid rgba(255, 220, 160, 0.25);
-  box-shadow: inset 0 2px 0 rgba(255, 230, 180, 0.2);
+  /* Romig als een kaartje aan een pakje, met een gouden randje. Op het rode
+     paneel springt dat er veel beter uit dan een donkere tegel. */
+  background: linear-gradient(180deg, #fff6e4, #f2e2c0);
+  border: 2px solid #e0b464;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.8),
+    0 3px 8px rgba(0, 0, 0, 0.35);
   transition: transform 0.12s ease;
 }
 
 .poppetje.gekozen {
-  background: linear-gradient(180deg, #ffd276, #f0a020);
-  border-color: #fff0cc;
+  background: linear-gradient(180deg, #ffe49b, #f5bd45);
+  border-color: #fff6e4;
   transform: scale(1.14);
   box-shadow:
-    0 0 0 3px rgba(255, 214, 130, 0.35),
-    0 0 26px rgba(255, 180, 60, 0.7);
+    0 0 0 3px rgba(255, 246, 228, 0.75),
+    0 0 26px rgba(255, 200, 90, 0.7);
 }
 
 /* Het naamlint onder de poppetjes. */
@@ -572,9 +701,9 @@ button {
   text-align: center;
   font-weight: 800;
   font-size: 18px;
-  color: #4a2a0d;
+  color: #6b1420;
   background: linear-gradient(180deg, #fff4dd, #f0dcb4);
-  border: 2px solid #c99244;
+  border: 2px solid #e0b464;
   border-radius: 10px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
 }
@@ -585,7 +714,7 @@ textarea::placeholder {
   font-weight: 600;
 }
 
-/* ── Munten voor het aantal spelers ─────────────────────────── */
+/* ── Pakjes voor het aantal spelers ─────────────────────────── */
 
 .munten {
   display: grid;
@@ -593,16 +722,18 @@ textarea::placeholder {
   gap: 6px;
 }
 
+/* Vierkante tegels in plaats van ronde munten: ze zijn groter aan te tikken
+   bij dezelfde breedte, en ze lijken op pakjes onder de boom. */
 .munt {
   aspect-ratio: 1;
-  border-radius: 99px;
+  border-radius: 14px;
   display: grid;
   place-items: center;
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 900;
   color: #f6e6c8;
-  background: linear-gradient(180deg, #a9741f, #7a4a12);
-  border: 2px solid rgba(255, 222, 160, 0.3);
+  background: linear-gradient(180deg, #258a5a, #1b6240);
+  border: 2px solid rgba(224, 180, 100, 0.75);
   box-shadow:
     inset 0 2px 0 rgba(255, 230, 180, 0.25),
     inset 0 -3px 6px rgba(0, 0, 0, 0.35);
@@ -610,13 +741,13 @@ textarea::placeholder {
 }
 
 .munt.gekozen {
-  color: #4a2a0d;
+  color: #6b1420;
   background: linear-gradient(180deg, #fff2c4 0%, #ffd166 38%, #f0a020 100%);
-  border-color: #fff6dd;
+  border-color: #fff6e4;
   transform: scale(1.16);
   box-shadow:
-    0 0 0 3px rgba(255, 214, 130, 0.3),
-    0 0 26px rgba(255, 180, 60, 0.75);
+    0 0 0 3px rgba(255, 246, 228, 0.7),
+    0 0 26px rgba(255, 190, 70, 0.75);
 }
 
 /* Het bordje met uitleg eronder. */
@@ -626,14 +757,17 @@ textarea::placeholder {
   padding: 5px 12px;
   text-align: center;
   font-size: 12px;
-  color: #4a2a0d;
+  color: #6b1420;
   background: linear-gradient(180deg, #fff4dd, #eedcb6);
-  border: 1px solid #c99244;
+  border: 1px solid #e0b464;
   border-radius: 8px;
 }
 
-/* ── Knoppen in kroegstijl ──────────────────────────────────── */
+/* ── Knoppen op het beginscherm ─────────────────────────────── */
 
+/* De grote knop is kerstrood met een gouden bies. Dat mag hier: op het
+   begin- en lobbyscherm valt er niets te drinken, dus rood botst niet met de
+   betekenis die het tijdens een spel heeft. */
 .plaat {
   display: flex;
   align-items: center;
@@ -645,22 +779,22 @@ textarea::placeholder {
   border-radius: 14px;
   font-size: 20px;
   font-weight: 900;
-  color: #4a2a0d;
-  background: linear-gradient(180deg, #fff2c4 0%, #ffd166 40%, #eda01c 100%);
-  border: 2px solid #fff6dd;
+  color: #fff6e4;
+  background: linear-gradient(180deg, #b32c33 0%, #8e2028 55%, #6d151d 100%);
+  border: 2px solid #e0b464;
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.6),
-    0 6px 0 #a86c10,
-    0 10px 20px rgba(0, 0, 0, 0.4);
+    inset 0 2px 0 rgba(255, 255, 255, 0.22),
+    0 6px 0 #4e0f16,
+    0 10px 20px rgba(0, 0, 0, 0.45);
   transition: transform 0.06s ease, box-shadow 0.06s ease;
 }
 
 .plaat:active:not(:disabled) {
   transform: translateY(4px);
   box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.5),
-    0 2px 0 #a86c10,
-    0 4px 10px rgba(0, 0, 0, 0.4);
+    inset 0 2px 0 rgba(255, 255, 255, 0.18),
+    0 2px 0 #4e0f16,
+    0 4px 10px rgba(0, 0, 0, 0.45);
 }
 
 .plaat:disabled {
@@ -668,19 +802,23 @@ textarea::placeholder {
   opacity: 0.7;
 }
 
+/* De tweede knop is dennengroen; samen met de rode vormen ze het paar.
+   De naam .hout komt nog uit de kroegversie en staat in vier schermen; hij
+   betekent hier gewoon "de tweede knop". */
 .plaat.hout {
-  color: #ffe9c2;
-  background: linear-gradient(180deg, #9a6329, #6f4318);
-  border-color: rgba(255, 220, 160, 0.4);
+  color: #fff6e4;
+  background: linear-gradient(180deg, #27875a, #19603e);
+  border-color: rgba(224, 180, 100, 0.65);
   box-shadow:
     inset 0 2px 0 rgba(255, 230, 180, 0.22),
-    0 5px 0 #4a2a0d,
+    0 5px 0 #0e3b26,
     0 9px 18px rgba(0, 0, 0, 0.4);
   font-size: 17px;
   min-height: 56px;
 }
 
-/* Het koperen plaatje voor de lobbycode. */
+/* Het vakje voor de lobbycode, met een gestippelde gouden rand — als de
+   knipstreep op een cadeaulabel. */
 .codeplaat {
   width: 100%;
   min-height: 56px;
@@ -691,15 +829,15 @@ textarea::placeholder {
   letter-spacing: 0.34em;
   text-indent: 0.34em;
   text-transform: uppercase;
-  color: #ffe9c2;
-  background: linear-gradient(180deg, #8a5a24, #63400f);
-  border: 2px solid #c99244;
+  color: #ffdf9e;
+  background: linear-gradient(180deg, #11402b, #0b2e20);
+  border: 2px dashed #e0b464;
   border-radius: 12px;
   box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.45);
 }
 
 .codeplaat::placeholder {
-  color: rgba(255, 233, 194, 0.3);
+  color: rgba(255, 223, 158, 0.35);
 }
 
 .kroeg-kop {
@@ -711,15 +849,15 @@ textarea::placeholder {
   color: rgba(255, 233, 194, 0.7);
 }
 
-/* ── Lobby in kroegstijl ────────────────────────────────────── */
+/* ── Lobby in kerststijl ────────────────────────────────────── */
 
 /* Het bord met de lobbycode, als een krijtbord achter de bar. */
 .codebord {
   text-align: center;
   padding: 12px 16px;
   border-radius: 16px;
-  background: linear-gradient(180deg, #2c1a08, #1c1005);
-  border: 3px solid #c99244;
+  background: linear-gradient(180deg, #0a281c, #07180f);
+  border: 3px solid #e0b464;
   box-shadow:
     inset 0 0 24px rgba(0, 0, 0, 0.6),
     0 6px 18px rgba(0, 0, 0, 0.45);
@@ -735,7 +873,7 @@ textarea::placeholder {
   text-shadow: 0 0 22px rgba(255, 180, 60, 0.6);
 }
 
-/* Spelers als houten naamplaatjes. */
+/* Spelers als naamkaartjes aan de boom. */
 .spelers-raster {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -748,7 +886,7 @@ textarea::placeholder {
   gap: 8px;
   padding: 8px 10px;
   border-radius: 12px;
-  background: linear-gradient(180deg, #9a6329, #6f4318);
+  background: linear-gradient(180deg, #227a4f, #18583a);
   border: 2px solid rgba(255, 220, 160, 0.28);
   box-shadow: inset 0 2px 0 rgba(255, 230, 180, 0.18);
   color: #ffe9c2;
@@ -797,12 +935,12 @@ textarea::placeholder {
   font-size: 14px;
   font-weight: 800;
   color: #ffe9c2;
-  background: linear-gradient(180deg, #9a6329, #6f4318);
+  background: linear-gradient(180deg, #227a4f, #18583a);
   border: 2px solid rgba(255, 220, 160, 0.25);
 }
 
 .keuze.gekozen {
-  color: #4a2a0d;
+  color: #6b1420;
   background: linear-gradient(180deg, #ffd276, #f0a020);
   border-color: #fff0cc;
 }
@@ -843,7 +981,7 @@ textarea::placeholder {
 .vinkje.aan {
   background: linear-gradient(180deg, #ffd276, #f0a020);
   border-color: #fff0cc;
-  color: #4a2a0d;
+  color: #6b1420;
 }
 
 /* ── Panelen op het beginscherm ─────────────────────────────── */
@@ -899,7 +1037,7 @@ textarea::placeholder {
 .aantal-knop.gekozen {
   background: var(--goud);
   border-color: var(--goud);
-  color: #1a1205;
+  color: #06160f;
   transform: scale(1.08);
 }
 
@@ -1006,7 +1144,7 @@ textarea::placeholder {
   padding: 1px 5px;
   border-radius: 99px;
   background: var(--goud);
-  color: #1a1205;
+  color: #06160f;
   font-size: 11px;
   font-weight: 800;
   z-index: 2;
@@ -1034,7 +1172,7 @@ textarea::placeholder {
   min-width: 60px;
   padding: 8px 6px;
   border-radius: var(--straal-klein);
-  background: linear-gradient(180deg, #9a6329, #6f4318);
+  background: linear-gradient(180deg, #227a4f, #18583a);
   border: 2px solid rgba(255, 220, 160, 0.22);
   font-size: 12px;
   text-align: center;
@@ -1043,7 +1181,7 @@ textarea::placeholder {
 .speler.actief {
   border-color: #fff0cc;
   background: linear-gradient(180deg, #ffd276, #f0a020);
-  color: #4a2a0d;
+  color: #6b1420;
   box-shadow: 0 0 18px rgba(255, 180, 60, 0.55);
 }
 
@@ -1116,7 +1254,7 @@ textarea::placeholder {
   color: var(--goud);
 }
 
-/* Invoervelden als ingelegde plaatjes: donker en verzonken in het hout. */
+/* Invoervelden als ingelegde plaatjes: donker en verzonken in het paneel. */
 input,
 textarea,
 select {
@@ -1127,8 +1265,8 @@ select {
   font-size: 19px;
   font-weight: 600;
   color: var(--tekst);
-  background: linear-gradient(180deg, #4a2a0d, #331c07);
-  border: 2px solid #b9843c;
+  background: linear-gradient(180deg, #6b1420, #0b2e20);
+  border: 2px solid #d9ac5c;
   border-radius: var(--straal);
   box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.45);
   outline: none;
@@ -2133,8 +2271,8 @@ input.code-invoer {
   gap: 10px;
   padding: 14px;
   border-radius: var(--straal);
-  border: 2px solid #b9843c;
-  background: linear-gradient(180deg, #4a2a0d, #2a1707);
+  border: 2px solid #d9ac5c;
+  background: linear-gradient(180deg, #6b1420, #082218);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
 }
 
@@ -2172,7 +2310,7 @@ input.code-invoer {
   padding: 6px 7px;
   border-radius: 6px;
   background: #fbf6e9;
-  color: #1d1a14;
+  color: #111f18;
   font-weight: 800;
   font-size: 15px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
@@ -2193,8 +2331,8 @@ input.code-invoer {
   font-weight: 700;
   padding: 7px 11px;
   border-radius: 9px;
-  border: 2px solid #b9843c;
-  background: linear-gradient(180deg, #5b3511, #3a2109);
+  border: 2px solid #d9ac5c;
+  background: linear-gradient(180deg, #134a30, #0d3524);
   max-width: 100%;
 }
 
@@ -2222,8 +2360,8 @@ input.code-invoer {
   font-size: 14px;
   font-weight: 700;
   border-radius: 10px;
-  border: 2px solid #b9843c;
-  background: linear-gradient(180deg, #4a2a0d, #331c07);
+  border: 2px solid #d9ac5c;
+  background: linear-gradient(180deg, #6b1420, #0b2e20);
   color: var(--tekst);
   cursor: pointer;
 }
@@ -2290,7 +2428,7 @@ input.code-invoer {
 .vakje.v0 { background: linear-gradient(160deg, #ff6b57, #c62f1c) }
 .vakje.v1 { background: linear-gradient(160deg, #68b7ff, #1f6fc4) }
 .vakje.v2 { background: linear-gradient(160deg, #7fe08a, #2f9b46) }
-.vakje.v3 { background: linear-gradient(160deg, #ffd66b, #d39a16) }
+.vakje.v3 { background: linear-gradient(160deg, #ffd66b, #d9a62a) }
 
 @media (prefers-reduced-motion: reduce) {
   .vakje { transition: filter 0.06s linear }
