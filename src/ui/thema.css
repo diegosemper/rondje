@@ -20,30 +20,39 @@
      --rand #b9843c          --tekst-zacht #d3ab77
    plus de body-achtergrond hieronder en het blok .kroeg verderop.
 
-   Rood blijft wel gereserveerd voor drinken: de panelen zijn daarom groen en
-   niet rood, ook al is dat met kerst verleidelijk. Zou een gewoon paneel
-   rood worden, dan betekent rood opeens niets meer tijdens een spel.
+   De panelen zijn kerstrood en de achtergrond dennengroen. Het rood van de
+   panelen is diep en dof; het rood van drinken (--rood) is fel, en het
+   drinkscherm vult bovendien je hele telefoon. Daar zit het verschil.
+
+   Let op als je hieraan sleutelt: --rood-donker is in twaalf spellen de
+   kleur van "fout" of "af", en die wordt bovenop een paneel gezet. Die moet
+   dus altijd duidelijk donkerder blijven dan --vlak.
    ───────────────────────────────────────────────────────────── */
 :root {
   --achtergrond: #09261a;
-  --vlak: #165235;
-  --vlak-hoog: #1d6c45;
+  --vlak: #8e2028;
+  --vlak-hoog: #ab2b33;
   --rand: #d9ac5c;
 
   --tekst: #fff6e4;
-  --tekst-zacht: #c6d6c4;
+  --tekst-zacht: #d9c6a8;
 
   --goud: #ffd166;
   --goud-donker: #8a6410;
   --rood: #e8453c;
-  --rood-donker: #6d1d19;
+  /* Een stuk donkerder dan vroeger, en dat moet ook. Dit is in twaalf
+     spellen de kleur van "fout" of "af", en die wordt bovenop een paneel
+     gezet. Nu de panelen zelf rood zijn, moet dit rood er duidelijk onder
+     zitten, anders zie je het verschil niet meer. */
+  --rood-donker: #4d0a10;
   --groen: #35c46b;
   --groen-donker: #14512c;
   --blauw: #4c8dff;
   --paars: #9b6cf0;
 
-  /* Alleen voor de kerstversiering: de diepe kerstrode panelen van het
-     beginscherm. Het dennengroen staat hierboven al als --vlak-hoog. */
+  /* De planken van het beginscherm. Dezelfde rode familie als --vlak, maar
+     met een donkerder voet: die twee planken staan op de achtergrond zelf en
+     niet op een ander vlak, en mogen daarom iets zwaarder zijn. */
   --kerstrood: #8e2028;
   --kerstrood-donker: #5d1119;
 
@@ -283,13 +292,17 @@ button {
 
 /* ── Vlakken ────────────────────────────────────────────────── */
 
-/* Vlakken zijn dennengroene panelen met een gouden bies. Zo hoeft geen
-   enkel spel zijn eigen opmaak te kennen: één kleur hier verandert ze
-   allemaal tegelijk. */
+/* Vlakken zijn kerstrode panelen met een gouden bies. Zo hoeft geen enkel
+   spel zijn eigen opmaak te kennen: één kleur hier verandert ze allemaal
+   tegelijk.
+
+   Het rood is diep en dof; het rood van drinken (--rood) is fel. Dat is het
+   verschil waar je tijdens een spel op af gaat, en het drinkscherm vult
+   bovendien je hele telefoon. */
 .kaartje {
   background:
     repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.06) 0 2px, transparent 2px 9px),
-    linear-gradient(180deg, #1d6c45, #165235);
+    linear-gradient(180deg, #ab2b33, #80191f);
   border: 2px solid #d9ac5c;
   border-radius: var(--straal);
   padding: 14px;
@@ -886,7 +899,7 @@ textarea::placeholder {
   gap: 8px;
   padding: 8px 10px;
   border-radius: 12px;
-  background: linear-gradient(180deg, #227a4f, #18583a);
+  background: linear-gradient(180deg, #a8272f, #7d181e);
   border: 2px solid rgba(255, 220, 160, 0.28);
   box-shadow: inset 0 2px 0 rgba(255, 230, 180, 0.18);
   color: #ffe9c2;
@@ -935,7 +948,7 @@ textarea::placeholder {
   font-size: 14px;
   font-weight: 800;
   color: #ffe9c2;
-  background: linear-gradient(180deg, #227a4f, #18583a);
+  background: linear-gradient(180deg, #a8272f, #7d181e);
   border: 2px solid rgba(255, 220, 160, 0.25);
 }
 
@@ -1172,7 +1185,7 @@ textarea::placeholder {
   min-width: 60px;
   padding: 8px 6px;
   border-radius: var(--straal-klein);
-  background: linear-gradient(180deg, #227a4f, #18583a);
+  background: linear-gradient(180deg, #a8272f, #7d181e);
   border: 2px solid rgba(255, 220, 160, 0.22);
   font-size: 12px;
   text-align: center;
