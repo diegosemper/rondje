@@ -75,6 +75,17 @@ export function Spelen({
 
   const toonGate = gateId !== null && (wacht <= 0 || gateKlaar === gateId)
 
+  // Sneeuw uit bij spellen waar je precies moet kijken of mikken. De laag
+  // zelf hangt in App en blijft gewoon doorvallen; we zetten hem hier alleen
+  // even uit met een klasse op de body. Bij het verlaten van het spelscherm
+  // gaat de klasse er weer af, ook als je halverwege wegklikt.
+  const magSneeuwen = mod?.sneeuw !== false
+  useEffect(() => {
+    if (magSneeuwen) return
+    document.body.classList.add('geen-sneeuw')
+    return () => document.body.classList.remove('geen-sneeuw')
+  }, [magSneeuwen])
+
   const skipStemmen = Object.keys(kamer.skip).filter((u) => kamer.spelers[u]).length
   const ikGeskipt = !!kamer.skip[uid]
   const nodig = Math.floor(spelers.length / 2) + 1

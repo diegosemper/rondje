@@ -90,6 +90,11 @@ export function maakArcadeSpel<W>(opties: {
     duur: 'kort',
     tags: opties.tags,
     privescherm: false,
+    // Geen sneeuw over een arcadespel. Je kijkt hier naar een veld waarin
+    // alles wat beweegt iets betekent — een buis, een pijl, een vallend
+    // blokje. Een vlok die door datzelfde beeld zakt is dan geen sfeer maar
+    // vals alarm. Geldt in één keer voor Flappy, Pijlen en Stapeltoren.
+    sneeuw: false,
 
     init() {
       const s: ArcadeState = {

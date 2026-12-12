@@ -445,8 +445,7 @@ button {
 @media (prefers-reduced-motion: reduce) {
   .bel,
   .feest::before,
-  .lampje,
-  .vlek {
+  .lampje {
     animation: none;
   }
   .bel {
@@ -455,7 +454,7 @@ button {
   /* Stilgezette vlokken zouden allemaal op dezelfde hoogte blijven hangen en
      een streep vormen. Dan liever helemaal weg: de stilstaande sneeuw in de
      achtergrond van de body blijft gewoon staan. */
-  .vlek {
+  .sneeuw {
     display: none;
   }
 }
@@ -590,31 +589,63 @@ button {
   }
 }
 
-/* Sneeuw die traag naar beneden dwarrelt. */
-.vlek {
+/* ─────────────────────────────────────────────────────────────
+   DE SNEEUW — over de hele app
+
+   Eén laag die bovenop alles ligt, ook boven de kaartjes en de knoppen. Dat
+   is met opzet: zat de sneeuw in de achtergrond, dan verdween hij achter het
+   eerste het beste paneel en zag je er niets meer van.
+
+   Hij vangt geen tikken op, dus je drukt er dwars doorheen.
+
+   Spellen waar je precies moet kijken of mikken zetten hem uit met
+   `sneeuw: false`; het spelscherm hangt dan `geen-sneeuw` aan de body.
+   ───────────────────────────────────────────────────────────── */
+
+.sneeuw {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* Boven de schermen (1) en boven wat spellen zelf opstapelen (2 en 3),
+     maar ruim onder het drinkscherm (100) en de vensters (120). Die mogen
+     niet besneeuwen: daar moet je iets bevestigen. */
+  z-index: 4;
+}
+
+body.geen-sneeuw .sneeuw {
+  display: none;
+}
+
+.vlok {
   position: absolute;
-  top: -14vh;
+  top: -12vh;
   border-radius: 99px;
-  background: radial-gradient(circle at 36% 32%, rgba(255, 255, 255, 0.85), rgba(226, 240, 255, 0.35) 55%, transparent 70%);
-  filter: blur(0.4px);
-  animation-name: daal;
+  background: radial-gradient(circle at 36% 32%, #fff, rgba(228, 242, 255, 0.55) 55%, transparent 72%);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.55);
+  opacity: 0.85;
+  animation-name: dwarrel;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
 
-@keyframes daal {
+/* Heen en weer terwijl hij zakt, anders valt het als regen. */
+@keyframes dwarrel {
   0% {
-    transform: translateY(0) translateX(0) scale(0.6);
+    transform: translate3d(0, 0, 0) scale(0.65);
     opacity: 0;
   }
-  12% {
-    opacity: 1;
+  10% {
+    opacity: 0.85;
   }
-  88% {
-    opacity: 1;
+  50% {
+    transform: translate3d(var(--drift, 20px), 55vh, 0) scale(1);
+  }
+  90% {
+    opacity: 0.85;
   }
   100% {
-    transform: translateY(120vh) translateX(26px) scale(1);
+    transform: translate3d(0, 112vh, 0) scale(0.9);
     opacity: 0;
   }
 }

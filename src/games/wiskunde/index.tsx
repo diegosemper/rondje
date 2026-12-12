@@ -156,6 +156,8 @@ export const wiskunde: GameModule<WiskundeState> = {
   duur: 'kort',
   tags: ['reflex', 'chaos'],
   privescherm: true,
+  // Geen sneeuw: je rekent tegen de klok.
+  sneeuw: false,
 
   init(ctx) {
     const s: WiskundeState = {

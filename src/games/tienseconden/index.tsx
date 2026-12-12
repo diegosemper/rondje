@@ -118,6 +118,8 @@ export const tienseconden: GameModule<TienState> = {
   duur: 'kort',
   tags: ['reflex', 'chaos'],
   privescherm: false,
+  // Geen sneeuw: je telt seconden af zonder klok, en vallende sneeuw is een metronoom.
+  sneeuw: false,
 
   init(ctx) {
     return {

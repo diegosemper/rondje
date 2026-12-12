@@ -3,10 +3,14 @@ import { useMemo } from 'react'
 /* ─────────────────────────────────────────────────────────────
    De kerstachtergrond van het beginscherm.
 
-   Dennengroen, een slinger lampjes langs de bovenrand die om de beurt
-   oplichten, en sneeuw die traag naar beneden dwarrelt. Allemaal met
+   Dennengroen, een warme gloed van boven, donkere randen en een slinger
+   lampjes langs de bovenrand die om de beurt oplichten. Allemaal met
    verlopen en vormpjes gemaakt, zonder plaatjes: dat laadt meteen en past
    zich aan elk scherm aan.
+
+   De sneeuw zit hier niet meer in. Die is een eigen laag geworden die over
+   de hele app heen valt, ook boven de panelen — zie ui/Sneeuw.tsx. In de
+   achtergrond verdween hij achter het eerste het beste paneel.
 
    Staat alleen op het start-, lobby- en opstartscherm. De spelschermen
    blijven rustig — daar moet je een kaart kunnen aflezen.
@@ -15,25 +19,12 @@ import { useMemo } from 'react'
    nog steeds dezelfde kamer, alleen versierd.
    ───────────────────────────────────────────────────────────── */
 
-const VLOKKEN = 26
 const LAMPJES = 13
 
 /** Rood, goud, groen en een enkele witte. Zoals een echte slinger. */
 const LAMPKLEUREN = ['#ff5a4e', '#ffd166', '#4fd98a', '#fff3d4']
 
 export function Kroeg() {
-  const vlokken = useMemo(
-    () =>
-      Array.from({ length: VLOKKEN }, (_, i) => ({
-        id: i,
-        links: Math.random() * 100,
-        maat: 4 + Math.random() * 9,
-        duur: 14 + Math.random() * 16,
-        wacht: -Math.random() * 26,
-      })),
-    [],
-  )
-
   const lampjes = useMemo(
     () =>
       Array.from({ length: LAMPJES }, (_, i) => ({
@@ -65,20 +56,6 @@ export function Kroeg() {
           />
         ))}
       </div>
-
-      {vlokken.map((v) => (
-        <span
-          key={v.id}
-          className="vlek"
-          style={{
-            left: `${v.links}%`,
-            width: v.maat,
-            height: v.maat,
-            animationDuration: `${v.duur}s`,
-            animationDelay: `${v.wacht}s`,
-          }}
-        />
-      ))}
     </div>
   )
 }

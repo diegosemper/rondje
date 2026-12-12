@@ -109,6 +109,9 @@ export const tekenen: GameModule<TekenState> = {
   duur: 'lang',
   tags: ['chaos', 'praten', 'reflex'],
   privescherm: true,
+  // Geen sneeuw: je tekent met je vinger op het scherm, en vlokken die daar
+  // overheen zakken lezen als strepen die je zelf gezet zou hebben.
+  sneeuw: false,
 
   init(ctx) {
     const s: TekenState = {

@@ -129,6 +129,8 @@ export const geheugen: GameModule<GeheugenState> = {
   duur: 'kort',
   tags: ['geheugen', 'reflex'],
   privescherm: false,
+  // Geen sneeuw: je moet zien welk vakje oplicht en dat onthouden.
+  sneeuw: false,
 
   init(ctx) {
     const s: GeheugenState = {

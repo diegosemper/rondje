@@ -164,6 +164,8 @@ export const kleurenklap: GameModule<KlapState> = {
   duur: 'kort',
   tags: ['reflex', 'chaos'],
   privescherm: true,
+  // Geen sneeuw: je reageert op kleur; bewegend wit is precies de verkeerde prikkel.
+  sneeuw: false,
 
   init(ctx) {
     const s: KlapState = {

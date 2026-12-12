@@ -279,6 +279,23 @@ export interface GameModule<S = any> {
   /** heeft dit spel geheime informatie per speler? */
   privescherm: boolean
 
+  /**
+   * Optioneel: mag het sneeuwen over dit spel heen?
+   *
+   * Over de hele app valt sneeuw die vóór het scherm langs dwarrelt. Laat je
+   * dit veld weg, dan sneeuwt het gewoon — dat is bij verreweg de meeste
+   * spellen prima, want je zit te lezen, te kiezen of te praten.
+   *
+   * Zet hem op `false` bij spellen waar je precies moet kijken, mikken of
+   * tellen. In Pijlen schiet je op een doel, in Geheugenreeks moet je zien
+   * welk vakje oplicht, en in de Blinde Klok tel je seconden af zonder klok
+   * — daar is een vlok die door je beeld zakt geen sfeer maar een
+   * metronoom of een afleiding.
+   *
+   * Vuistregel: moet je iets precies zien of op tijd raken, dan uit.
+   */
+  sneeuw?: boolean
+
   /** maak de beginstand */
   init(ctx: SpelContext): S
 

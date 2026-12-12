@@ -18,6 +18,7 @@ import { Spelen } from './schermen/Spelen'
 import { Scorebord } from './schermen/Scorebord'
 import { Kaartje } from './ui/Basis'
 import { FoutBanner } from './ui/Fout'
+import { Sneeuw } from './ui/Sneeuw'
 import { Versiebalk } from './ui/Versie'
 
 /**
@@ -37,6 +38,20 @@ function isBeheerLink(): boolean {
 }
 
 export function App() {
+  return (
+    <>
+      {/* Eén sneeuwlaag voor de hele app, boven alles behalve het
+          drinkscherm. Hij staat hier en niet per scherm, zodat hij niet
+          opnieuw begint zodra je van de lobby naar een spel gaat — dan zou
+          het bij elk scherm even droog zijn. Spellen die geen sneeuw kunnen
+          gebruiken zetten hem uit via de body; zie ui/Sneeuw.tsx. */}
+      <Sneeuw />
+      <Schermen />
+    </>
+  )
+}
+
+function Schermen() {
   const ingesteld = isIngesteld()
   const { uid, fout } = useUid()
   // Zonder werkende verbinding valt er niets uit de database te lezen; dan
