@@ -710,7 +710,7 @@ button {
 
 .lint input::placeholder,
 textarea::placeholder {
-  color: rgba(74, 42, 13, 0.45);
+  color: rgba(107, 20, 32, 0.45);
   font-weight: 600;
 }
 
